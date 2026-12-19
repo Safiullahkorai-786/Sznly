@@ -1,0 +1,48 @@
+{
+  "id": "royal-burgundy",
+  "version": "1.0.0",
+  "occasions": ["wedding", "baraat", "reception"],
+  "tokens": {
+    "primary": "#8B5A2B",
+    "accent": "#D4AF37",
+    "background": "#F7F2EC",
+    "foreground": "#211827"
+  },
+  "typography": {
+    "display": "Playfair Display",
+    "ui": "DM Sans"
+  },
+  "sections": [
+    "opening",
+    "welcome",
+    "countdown",
+    "events",
+    "gallery",
+    "venue",
+    "rsvp",
+    "closing"
+  ],
+  "animation": {
+    "entrance": "sealed-envelope",
+    "transition": "gold-seal-reveal",
+    "reveal": "envelope-open",
+    "hover": "gold-glow",
+    "reducedMotion": "fade-in-static"
+  },
+  "assets": {
+    "required": [],
+    "optional": ["hero-image", "background-music"]
+  },
+  "customization": {
+    "color_primary": true,
+    "color_accent": true,
+    "font_pairing": true,
+    "section_order": true
+  },
+  "reducedMotion": "respect-preference",
+  "audio": {
+    "autoplay": false,
+    "requireGesture": true,
+    "toggle": "visible"
+  }
+}

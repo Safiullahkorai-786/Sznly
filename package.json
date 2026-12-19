@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "leaflet": "^1.9.4"
+  },
+  "name": "sznly",
+  "version": "1.0.0",
+  "description": "**Make every moment an occasion.**",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Safiullahkorai-786/Sznly.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Safiullahkorai-786/Sznly/issues"
+  },
+  "homepage": "https://github.com/Safiullahkorai-786/Sznly#readme"
+}

@@ -1,0 +1,48 @@
+{
+  "id": "emerald-garden",
+  "version": "1.0.0",
+  "occasions": ["wedding", "mehndi", " Reception"],
+  "tokens": {
+    "primary": "#2E7D32",
+    "accent": "#A5D6A7",
+    "background": "#F7F2EC",
+    "foreground": "#211827"
+  },
+  "typography": {
+    "display": "Playfair Display",
+    "ui": "DM Sans"
+  },
+  "sections": [
+    "opening",
+    "welcome",
+    "countdown",
+    "events",
+    "gallery",
+    "venue",
+    "rsvp",
+    "closing"
+  ],
+  "animation": {
+    "entrance": "botanical-growth",
+    "transition": "leaf-drift",
+    "reveal": "arch-reveal",
+    "hover": "leaf-pulse",
+    "reducedMotion": "fade-in-static"
+  },
+  "assets": {
+    "required": [],
+    "optional": ["hero-image", "background-music"]
+  },
+  "customization": {
+    "color_primary": true,
+    "color_accent": true,
+    "font_pairing": true,
+    "section_order": true
+  },
+  "reducedMotion": "respect-preference",
+  "audio": {
+    "autoplay": false,
+    "requireGesture": true,
+    "toggle": "visible"
+  }
+}

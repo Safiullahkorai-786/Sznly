@@ -1,0 +1,48 @@
+{
+  "id": "minimal-editorial",
+  "version": "1.0.0",
+  "occasions": ["wedding", "birthday", "graduation"],
+  "tokens": {
+    "primary": "#29252B",
+    "accent": "#8B817D",
+    "background": "#F7F2EC",
+    "foreground": "#F7F2EC"
+  },
+  "typography": {
+    "display": "Playfair Display",
+    "ui": "DM Sans"
+  },
+  "sections": [
+    "opening",
+    "welcome",
+    "countdown",
+    "events",
+    "gallery",
+    "venue",
+    "rsvp",
+    "closing"
+  ],
+  "animation": {
+    "entrance": "fade-in",
+    "transition": "typography-shift",
+    "reveal": "name-reveal",
+    "hover": "underline-hover",
+    "reducedMotion": "fade-in-static"
+  },
+  "assets": {
+    "required": [],
+    "optional": ["hero-image", "background-music"]
+  },
+  "customization": {
+    "color_primary": true,
+    "color_accent": true,
+    "font_pairing": true,
+    "section_order": true
+  },
+  "reducedMotion": "respect-preference",
+  "audio": {
+    "autoplay": false,
+    "requireGesture": true,
+    "toggle": "visible"
+  }
+}

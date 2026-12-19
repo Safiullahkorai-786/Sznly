@@ -1,0 +1,14 @@
+import "./globals.css"
+import { Children, React element } from "react"
+
+export default function RootLayout({
+  children,
+}: {
+  children: React element | React element[]
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>{children}</body>
+    </html>
+  )
+}
