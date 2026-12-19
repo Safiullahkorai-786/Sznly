@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Sznly Favicon -->
+<svg width="64" height="64" viewBox="0 0 64 64" version="1.0" xmlns="http://www.w3.org/2000/svg">
+  <!-- White symbol on plum background -->
+  <rect width="64" height="64" fill="#211827"/>
+  <path d="M16 70 Q 16 110 46 110 Q 76 110 76 70 Q 76 30 46 30 Q 16 30 16 70 Z" fill="#F7F2EC"/>
+  <!-- Inner "S" gesture -->
+  <path d="M24 80 Q 24 120 52 120 Q 80 120 80 80 Q 80 56 52 56 Q 24 56 24 80 Z"/>
+</svg>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Sznly OG Default Image: For social link previews -->
+<svg image-rendering: optimizeQuality; width="1200" height="630" viewBox="0 0 1200 630" version="1.0" xmlns="http://www.w3.org/2000/svg">
+  <!-- Plum background -->
+  <rect width="1200" height="630" fill="#211827"/>
+  <!-- Large symbol -->
+  <path d="M200 100 Q 200 300 500 300 Q 800 300 800 100 Q 800 50 750 50 Q 700 50 700 100 Q 700 50 650 50 Q 600 50 600 100 Z" fill="#D9BCA7"/>
+  <!-- Central motif - folded invitation suggestion -->
+  <path d="M300 150 Q 300 300 600 300 Q 900 300 900 150 Q 900 50 800 50 Q 750 50 750 150 Q 700 150 700 200 Q 700 250 650 250 Q 600 250 600 200 Z" fill="none" stroke="#F7F2EC" stroke-width="2"/>
+  <!-- Wordmark -->
+  <text x="600" y="450" font-family="Playfair Display, serif" font-size="120" font-weight="400" letter-spacing="-0.02em" fill="#211827" text-anchor="middle">sznly</text>
+  <!-- Subtitle -->
+  <text x="600" y="530" font-family="DM Sans, sans-serif" font-size="32" font-weight="400" fill="#F7F2EC" text-anchor="middle">Make every moment an occasion.</text>
+</svg>

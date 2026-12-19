@@ -39,7 +39,7 @@ export default function CreateOccasion() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <Select onValueChange={setOccasion} defaultValue="wedding">
             <SelectTrigger>
-              <SelectValue placeholder="Select occasion" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="wedding">Wedding</SelectItem>

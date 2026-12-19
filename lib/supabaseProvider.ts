@@ -2,29 +2,23 @@
 
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
-import { type DefaultCookieStore } from "@supabase/ssr";
 
-export function createSupabaseClient(cookieStore: DefaultCookieStore) {
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll: () => {
-          if ("cookies" in NextRequest) {
-            // Server component: read from request cookies
-            const cookieStore: Record<string, string> = {};
-            // This will be handled by the middleware/header
-            return Object.entries(cookieStore);
-          }
-          return cookieStore.getAll();
-        },
-        setAll: async (cookies) => {
-          for (const cookie of cookies) {
-            cookieStore.set(cookie.name, cookie.value, cookie.options);
-          }
-        },
+export const supabase = createServerClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+  {
+    cookies: {
+      getAll: () => {
+        if (typeof window !== "undefined") {
+          return document.cookie ? document.cookie.split(";").map(c => c.trim().split("=")[1]) : [];
+        }
+        return [];
       },
-    }
-  );
-}
+      setAll: async (cookies) => {
+        for (const cookie of cookies) {
+          document.cookie = `${cookie.name}=${cookie.value};path=/;max-age=${cookie.options?.maxAge || 3600}`;
+        }
+      },
+    },
+  }
+);

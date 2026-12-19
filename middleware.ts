@@ -10,17 +10,20 @@ export const middleware = async (request: Request) => {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       cookies: {
-        get: (name: string) => request.cookies.get(name)?.value,
+        get: (name: string) => {
+          const match = document.cookie.match(new RegExp(`(^|; )${name}=([^;]*)`))
+          return match ? match[2] : undefined
+        },
         set: (name: string, value: string, options: CookieOptions) => {
           request.cookies.set(name, value)
           res = NextResponse.next({
-            headers: { "Set-Cookie": `=${value}; Path=/; Max-Age=${options.maxAge}; Secure` }
+            headers: { "Set-Cookie": `${name}=${value};Path=/;Max-Age=${options.maxAge}` }
           })
         },
         remove: (name: string) => {
           request.cookies.set(name, "")
           res = NextResponse.next({
-            headers: { "Set-Cookie": `${name}=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT` }
+            headers: { "Set-Cookie": `${name}=;Path=/;Max-Age=0` }
           })
         },
       },

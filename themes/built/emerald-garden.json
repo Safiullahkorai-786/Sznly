@@ -1,7 +1,7 @@
 {
   "id": "emerald-garden",
   "version": "1.0.0",
-  "occasions": ["wedding", "mehndi", " Reception"],
+  "occasions": ["wedding", "mehndi"],
   "tokens": {
     "primary": "#2E7D32",
     "accent": "#A5D6A7",

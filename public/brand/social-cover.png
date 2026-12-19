@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Sznly Social Cover: Header image for social profiles -->
+<svg width="1200" height="630" viewBox="0 0 1200 630" version="1.0" xmlns="http://www.w3.org/2000/svg">
+  <!-- Gradient background from plum to champagne -->
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#211827;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#D9BCA7;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#grad1)"/>
+  <!-- Decorative ribbon pattern -->
+  <path d="M100 100 Q 200 100 300 200 Q 400 300 500 300 Q 600 200 700 100 Q 800 0 900 0 Q 1000 0 1100 100 Q 1200 100 1200 100 Q 1200 200 1100 200 Q 1000 300 900 300 Q 800 300 700 200 Q 600 100 500 100 Q 400 0 300 0 Q 200 0 100 100 Z" fill="none" stroke="#F7F2EC" stroke-width="1"/>
+  <!-- Symbol accent -->
+  <path d="M150 150 Q 300 50 450 150 Q 600 50 650 150 Q 700 150 700 250 Q 700 350 650 350 Q 600 350 550 350 Q 500 350 500 250 Q 450 250 450 150 Z" fill="#F7F2EC" opacity="0.3"/>
+  <!-- Wordmark -->
+  <text x="600" y="380" font-family="Playfair Display, serif" font-size="100" font-weight="400" letter-spacing="-0.02em" fill="#211827" text-anchor="middle">sznly</text>
+</svg>

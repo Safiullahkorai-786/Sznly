@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Sznly Wordmark Only: "sznly" in Playfair Display style -->
+<svg width="360" height="72" viewBox="0 0 360 72" version="1.0" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style type="text/css">
+      .wordmark { font-family: "Playfair Display", serif; font-size: 48px; font-weight: 400; letter-spacing: -0.02em; fill: #211827; }
+    </style>
+  </defs>
+  <text x="60" y="44" class="wordmark">sznly</text>
+</svg>

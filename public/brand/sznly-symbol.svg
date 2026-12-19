@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Sznly Symbol Only: Abstract ribbon forming a flowing "S" gesture -->
+<svg width="180" height="180" viewBox="0 0 180 180" version="1.0" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style type="text/css">
+      .symbol { fill: #211827; }
+      .symbol-light { fill: #F7F2EC; }
+    </style>
+  </defs>
+  <!-- Main symbol - flowing ribbon forming "S" gesture -->
+  <path d="M30 70 Q 30 110 60 110 Q 120 110 120 70 Q 120 30 60 30 Q 30 30 30 70 Z" class="symbol"/>
+  <!-- Accent detail -->
+  <path d="M30 70 Q 30 98 60 98 Q 90 98 90 70 Q 90 42 60 42 Q 30 42 30 70 Z" fill="none" stroke="#D9BCA7" stroke-width="4"/>
+</svg>

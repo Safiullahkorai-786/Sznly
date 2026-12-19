@@ -77,7 +77,7 @@ export default function CreateEditor() {
             <label className="block text-sm font-medium text-plum mb-2">Dress Code</label>
             <Select onValueChange={setDressCode} defaultValue="">
               <SelectTrigger>
-                <SelectValue placeholder="Select dress code" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">No dress code</SelectItem>

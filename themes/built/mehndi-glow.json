@@ -1,0 +1,48 @@
+{
+  "id": "mehndi-glow",
+  "version": "1.0.0",
+  "occasions": ["mehndi", "bridal-shower", "engagement"],
+  "tokens": {
+    "primary": "#D94A1E",
+    "accent": "#FFB74D",
+    "background": "#FFF8F0",
+    "foreground": "#211827"
+  },
+  "typography": {
+    "display": "Playfair Display",
+    "ui": "DM Sans"
+  },
+  "sections": [
+    "opening",
+    "welcome",
+    "countdown",
+    "events",
+    "gallery",
+    "venue",
+    "rsvp",
+    "closing"
+  ],
+  "animation": {
+    "entrance": "mandala-reveal",
+    "transition": "particle-drift",
+    "reveal": "henna-pattern",
+    "hover": "glow-pulse",
+    "reducedMotion": "fade-in-static"
+  },
+  "assets": {
+    "required": [],
+    "optional": ["hero-image", "background-music", "henna-accent"]
+  },
+  "customization": {
+    "color_primary": true,
+    "color_accent": true,
+    "font_pairing": true,
+    "section_order": true
+  },
+  "reducedMotion": "respect-preference",
+  "audio": {
+    "autoplay": false,
+    "requireGesture": true,
+    "toggle": "visible"
+  }
+}

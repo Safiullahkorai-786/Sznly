@@ -1,18 +1,25 @@
 import { Search } from "lucide-react"
 import { supabaseClient } from "@/lib/supabaseClient"
 import { Button } from "@/components/ui/button"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 export default function Dashboard() {
   const [invitations, setInvitations] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error] = useState<string | null>(null)
+  const [userId, setUserId] = useState<string | null>(null)
 
   useEffect(() => {
-    fetchInvitations()
+    ;(async () => {
+      const { data: { user} } = await supabaseClient.auth.getUser()
+      setUserId(user?.id ?? null)
+      fetchInvitations()
+    })()
   }, [])
 
   const fetchInvitations = async () => {
+    if (!userId) return
+
     const { data, error } = await supabaseClient
       .from("invitations")
       .select(`
@@ -22,7 +29,7 @@ export default function Dashboard() {
           occasion_type
         )
       `)
-      .eq("owner_id", import.meta.env.SUPABASE_USER_ID)
+      .eq("owner_id", userId)
       .order("created_at", { ascending: false })
 
     if (error) {

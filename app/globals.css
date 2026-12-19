@@ -1,10 +1,18 @@
 import "./globals.css"
-import { Children, React element } from "react"
+import { SupabaseClient } from "@supabase/supabase-js"
+import { createClient } from "@supabase/ssr"
+import Link from "next/link"
+import { useEffect, useState } from "react"
+
+export const metadata = {
+  title: "Sznly - Make every moment an occasion",
+  description: "Create immersive, animated invitation websites for weddings, birthdays, festivals, and more",
+}
 
 export default function RootLayout({
   children,
 }: {
-  children: React element | React element[]
+  children: React.ReactNode
 }) {
   return (
     <html lang="en" suppressHydrationWarning>

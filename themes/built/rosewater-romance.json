@@ -1,7 +1,7 @@
 {
   "id": "rosewater-romance",
   "version": "1.0.0",
-  "occasions": ["wedding", "mehndi", " engagement"],
+  "occasions": ["wedding", "mehndi"],
   "tokens": {
     "primary": "#B98298",
     "accent": "#D9BCA7",
