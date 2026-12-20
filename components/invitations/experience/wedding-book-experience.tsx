@@ -44,6 +44,7 @@ export function WeddingBookExperience({
   eventName,
 }: WeddingBookExperienceProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [skipMotion, setSkipMotion] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
   const [tasselProgress, setTasselProgress] = useState(0);
   const revealRef = useRef<HTMLDivElement>(null);
@@ -54,7 +55,8 @@ export function WeddingBookExperience({
   const dateText = eventDate ? formatWeddingDate(eventDate, timeZone) : null;
   const displayNames = partnerName?.trim() || title;
 
-  const openBook = useCallback(() => { hasOpenedRef.current = true; setIsOpen(true); }, []);
+  const openBook = useCallback(() => { hasOpenedRef.current = true; setSkipMotion(false); setIsOpen(true); }, []);
+  const skipBook = useCallback(() => { hasOpenedRef.current = true; setSkipMotion(true); setIsOpen(true); }, []);
   const revealDate = useCallback(() => { setDateRevealed(true); setTasselProgress(0); }, []);
 
   useEffect(() => {
@@ -71,15 +73,15 @@ export function WeddingBookExperience({
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setTimeout(
       () => revealRef.current?.focus({ preventScroll: true }),
-      reducedMotion ? 0 : 1150,
+      skipMotion || reducedMotion ? 0 : 1150,
     );
     return () => window.clearTimeout(timer);
-  }, [isOpen]);
+  }, [isOpen, skipMotion]);
 
   return (
     <section className="sznly-wedding-opening" aria-label="Wedding invitation opening">
       <ParticleLayer kind="petals" density="medium" />
-      <div className={`sznly-wedding-book-scene ${isOpen ? "is-open" : ""}`}>
+      <div className={`sznly-wedding-book-scene ${isOpen ? "is-open" : ""} ${skipMotion ? "is-skipped" : ""}`}>
         <div className="sznly-wedding-book">
           <div className="sznly-wedding-book-pages" aria-hidden="true">
             <span className="sznly-wedding-page-ornament">✧</span>
@@ -112,13 +114,13 @@ export function WeddingBookExperience({
       {!isOpen && (
         <div className="sznly-wedding-intro-actions">
           <p className="sznly-wedding-opening-hint">An invitation, wrapped in a little anticipation</p>
-          <button type="button" className="sznly-wedding-skip" onClick={openBook}>Skip the opening</button>
+          <button type="button" className="sznly-wedding-skip" onClick={skipBook}>Skip the opening</button>
         </div>
       )}
 
       <div
         ref={revealRef}
-        className={`sznly-wedding-name-reveal ${isOpen ? "is-visible" : ""}`}
+        className={`sznly-wedding-name-reveal ${isOpen ? "is-visible" : ""} ${skipMotion ? "is-skipped" : ""}`}
         tabIndex={-1}
         aria-hidden={!isOpen}
         inert={!isOpen}
@@ -173,7 +175,7 @@ export function WeddingBookExperience({
             )}
           </div>
         )}
-        <button type="button" className="sznly-wedding-replay" onClick={() => { setDateRevealed(false); setIsOpen(false); }}>
+        <button type="button" className="sznly-wedding-replay" onClick={() => { setDateRevealed(false); setSkipMotion(false); setIsOpen(false); }}>
           Replay the invitation
         </button>
       </div>
