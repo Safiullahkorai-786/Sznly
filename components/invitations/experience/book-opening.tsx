@@ -1,13 +1,14 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ParticleLayer } from "./particle-layer";
 export type BookOpeningProps = { eyebrow?: string; title?: string; subtitle?: string; instruction?: string; onOpen?: () => void; className?: string; showParticles?: boolean; };
 /** Reusable physical invitation-book opening. Keyboard, touch and pointer activation share one transition. */
 export function BookOpening({ eyebrow = "A little something special", title = "A new chapter begins", subtitle = "An invitation to celebrate", instruction = "Tap to open", onOpen, className = "", showParticles = true }: BookOpeningProps) {
+  const revealRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const openBook = useCallback(() => { if (isOpen) return; setIsOpen(true); if (!hasOpened) { setHasOpened(true); onOpen?.(); } }, [hasOpened, isOpen, onOpen]);
-  useEffect(() => { if (!isOpen) return; const timer = window.setTimeout(() => document.querySelector<HTMLElement>("[data-book-reveal]")?.focus({ preventScroll: true }), 950); return () => window.clearTimeout(timer); }, [isOpen]);
+  useEffect(() => { if (!isOpen) return; const timer = window.setTimeout(() => revealRef.current?.focus({ preventScroll: true }), 950); return () => window.clearTimeout(timer); }, [isOpen]);
   return (
     <section className={\`sznly-book-stage \${className}\`} aria-label="Interactive invitation opening">
       {showParticles && <ParticleLayer kind="petals" density="light" />}
@@ -26,7 +27,7 @@ export function BookOpening({ eyebrow = "A little something special", title = "A
           <div className="sznly-book-spine" aria-hidden="true" />
         </div>
       </div>
-      <div className={\`sznly-book-followup \${isOpen ? "is-visible" : ""}\`} data-book-reveal tabIndex={-1}>
+      <div className={\`sznly-book-followup \${isOpen ? "is-visible" : ""}\`} data-book-reveal ref={revealRef} tabIndex={-1}>
         <span className="sznly-book-followup-kicker">The pleasure of your company</span><h2>{title}</h2><p>{subtitle}</p><span className="sznly-book-followup-divider" aria-hidden="true">✦</span>
       </div>
       {!isOpen && <p className="sznly-book-hint">A moment made to be opened</p>}
