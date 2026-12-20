@@ -1047,3 +1047,8 @@ button, input, select, textarea { font: inherit; }
 .sx-replay { border:1px solid color-mix(in srgb,var(--sx-accent) 65%,transparent); border-radius:999px; padding:9px 16px; color:var(--sx-primary); background:rgba(255,255,255,.2); font-size:.62rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
 .sx-replay:hover { background:color-mix(in srgb,var(--sx-background) 70%,white); }
 .sx-replay:focus-visible { outline:3px solid var(--sx-primary); outline-offset:4px; }
+
+
+.sx-rsvp-preview { display:grid; gap:11px; max-width:390px; margin:0 auto; border:1px solid color-mix(in srgb,var(--sx-accent) 55%,transparent); border-radius:15px; padding:17px; background:rgba(255,255,255,.38); text-align:left; }
+.sx-rsvp-preview span { display:block; border:1px solid color-mix(in srgb,var(--sx-accent) 40%,transparent); border-radius:8px; padding:11px 12px; color:var(--sx-foreground); font-size:.68rem; opacity:.82; }
+.sx-rsvp-preview small { color:var(--sx-primary); font-size:.58rem; text-align:center; opacity:.7; }
