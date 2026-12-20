@@ -182,7 +182,7 @@ export default function SznlyStudioPage() {
       description: item.description ?? "", sortOrder: item.sort_order,
     })).concat(rows?.length ? [] : [newEvent(0)]));
     setShareUrl(invitation.status === "published" ? window.location.origin + "/invite/" + invitation.slug : "");
-    await refreshPreviewMedia(id);
+    try { await refreshPreviewMedia(id); } catch { setPreviewMedia([]); }
     setView("create");
     setStep(0);
     setError("");
@@ -584,7 +584,7 @@ export default function SznlyStudioPage() {
                 <>
                   <section className="studio-panel">
                     <div className="studio-panel-heading"><span>05</span><div><p className="studio-overline">THE FINISHING TOUCHES</p><h2>Bring your memories along.</h2><p>Upload photos, video, or a licensed audio track. Empty sections stay out of the guest experience.</p></div></div>
-                    {invitationId ? <InvitationMediaManager invitationId={invitationId} onChange={() => void refreshPreviewMedia(invitationId)} /> : (
+                    {invitationId ? <InvitationMediaManager invitationId={invitationId} onChange={() => void refreshPreviewMedia(invitationId).catch((cause) => setError(explainError(cause)))} /> : (
                       <div className="studio-upload-placeholder"><ImagePlus size={25} /><strong>Save your draft to add media</strong><p>Once your invitation has an ID, your private media library will be available here.</p><button type="button" onClick={() => void saveInvitation(false)} disabled={saving}><Save size={15} /> Save draft first</button></div>
                     )}
                   </section>
