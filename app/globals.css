@@ -216,8 +216,9 @@ button, input, select, textarea { font: inherit; }
 .sznly-book-followup-divider { display: block; margin-top: 1rem; color: #d9bca7; }
 .sznly-book-hint { position: relative; z-index: 1; margin: 2rem 0 0; color: rgba(247,242,236,.58); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; }
 .sznly-book-replay { position: relative; z-index: 2; margin-top: 1.25rem; border: 1px solid rgba(217,188,167,.45); border-radius: 999px; padding: .55rem 1rem; color: #f7f2ec; background: rgba(255,255,255,.06); font-size: .75rem; cursor: pointer; }
-.sznly-scroll-reveal { opacity: 0; transform: translate3d(0, 26px, 0); transition: opacity 750ms ease var(--reveal-delay, 0ms), transform 850ms cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms); }
-.sznly-scroll-reveal.is-visible { opacity: 1; transform: translate3d(0,0,0); }
+.sznly-scroll-reveal { opacity: 1; transform: none; }
+.sznly-scroll-reveal.is-ready { opacity: 0; transform: translate3d(0, 26px, 0); transition: opacity 750ms ease var(--reveal-delay, 0ms), transform 850ms cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms); }
+.sznly-scroll-reveal.is-ready.is-visible { opacity: 1; transform: translate3d(0,0,0); }
 .sznly-gesture-surface { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 @media (max-width: 640px) {
   .sznly-book-stage { --book-width: min(72vw, 270px); min-height: 88svh; }
