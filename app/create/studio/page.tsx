@@ -53,11 +53,33 @@ const newEvent = (sortOrder: number): EventDraft => ({
   id: crypto.randomUUID(), title: "", startsAt: "", timeZone: localTimeZone(),
   venue: "", address: "", dressCode: "", description: "", sortOrder,
 });
-const localInputValue = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const offset = date.getTimezoneOffset();
-  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
+function zonedParts(date: Date, zone: string) {
+  return Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(date).map((part) => [part.type, part.value]));
+}
+const localInputValue = (value: string, zone: string) => {
+  const parts = zonedParts(new Date(value), zone);
+  return parts.year + "-" + parts.month + "-" + parts.day + "T" + parts.hour + ":" + parts.minute;
+};
+const utcValue = (value: string, zone: string) => {
+  if (!value) throw new Error("Choose a date and time for this function.");
+  const [datePart, timePart] = value.split("T");
+  const [year, month, day] = datePart.split("-").map(Number);
+  const [hour, minute] = timePart.split(":").map(Number);
+  const target = Date.UTC(year, month - 1, day, hour, minute);
+  let guess = target;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const parts = zonedParts(new Date(guess), zone);
+    const represented = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute));
+    const delta = target - represented;
+    guess += delta;
+    if (!delta) break;
+  }
+  const iso = new Date(guess).toISOString();
+  if (localInputValue(iso, zone) !== value) throw new Error("That local time is invalid in the selected time zone.");
+  return iso;
 };
 const humanDate = (value: string, zone: string) => {
   if (!value) return "Your date will appear here";
@@ -149,7 +171,7 @@ export default function SznlyStudioPage() {
     setWelcome(typeof content.welcome_message === "string" ? content.welcome_message : "");
     setRsvpEnabled(content.rsvp_enabled !== false);
     setEvents((rows ?? []).map((item) => ({
-      id: item.id, title: item.title, startsAt: localInputValue(item.starts_at),
+      id: item.id, title: item.title, startsAt: localInputValue(item.starts_at, item.iana_timezone || localTimeZone()),
       timeZone: item.iana_timezone || localTimeZone(), venue: item.venue ?? "",
       address: item.address ?? "", dressCode: item.dress_code ?? "",
       description: item.description ?? "", sortOrder: item.sort_order,
@@ -268,7 +290,7 @@ export default function SznlyStudioPage() {
       if (existingQuery.error) throw existingQuery.error;
       const eventRows = completedEvents.map((item) => ({
         id: item.id, invitation_id: activeInvitationId, title: item.title.trim(),
-        starts_at: new Date(item.startsAt).toISOString(), iana_timezone: item.timeZone.trim() || localTimeZone(),
+        starts_at: utcValue(item.startsAt, item.timeZone.trim() || localTimeZone()), iana_timezone: item.timeZone.trim() || localTimeZone(),
         venue: item.venue.trim() || null, address: item.address.trim() || null,
         dress_code: item.dressCode.trim() || null, description: item.description.trim() || null,
         sort_order: item.sortOrder,
@@ -339,7 +361,7 @@ export default function SznlyStudioPage() {
     finally { setLoading(false); }
   };
 
-  const previewDate = firstEvent?.startsAt ? humanDate(new Date(firstEvent.startsAt).toISOString(), firstEvent.timeZone) : "";
+  const previewDate = firstEvent?.startsAt ? humanDate(utcValue(firstEvent.startsAt, firstEvent.timeZone), firstEvent.timeZone) : "";
   const CoverIcon = selectedOccasion.Icon;
 
   if (loading) {
