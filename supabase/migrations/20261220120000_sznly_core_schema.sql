@@ -265,6 +265,15 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function private.handle_new_user();
 
+-- Backfill accounts that existed before the profile trigger was installed.
+insert into public.profiles (id, display_name, avatar_url)
+select
+  u.id,
+  nullif(pg_catalog.btrim(u.raw_user_meta_data ->> 'full_name'), ''),
+  nullif(pg_catalog.btrim(u.raw_user_meta_data ->> 'avatar_url'), '')
+from auth.users u
+on conflict (id) do nothing;
+
 create trigger profiles_set_updated_at
   before update on public.profiles
   for each row execute function private.set_updated_at();

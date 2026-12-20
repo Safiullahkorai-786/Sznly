@@ -96,7 +96,7 @@ grant usage on schema public to anon, authenticated;
 revoke all on public.profiles, public.occasions, public.invitations,
   public.invitation_events, public.invitation_media, public.rsvp_responses,
   public.referral_codes, public.referrals, public.reward_ledger, public.entitlements
-  from anon, authenticated;
+  from public, anon, authenticated;
 
 grant select on public.profiles to authenticated;
 grant update (display_name, avatar_url, locale) on public.profiles to authenticated;
@@ -123,7 +123,7 @@ grant usage on schema public to service_role;
 -- This view intentionally runs with its owner privileges; it exposes no owner IDs,
 -- raw JSON, draft records, RSVP data, referral data, or private media metadata.
 create or replace view public.published_invitation_pages
-with (security_barrier = true)
+with (security_barrier = true, security_invoker = false)
 as
 select
   i.slug,
