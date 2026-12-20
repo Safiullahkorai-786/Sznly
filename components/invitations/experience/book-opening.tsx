@@ -37,7 +37,7 @@ export function BookOpening({
     setIsOpen(true);
     setHasOpened(true);
     onOpen?.();
-  }, [hasOpened, isOpen, onOpen]);
+  }, [isOpen, onOpen]);
 
   const closeBook = useCallback(() => setIsOpen(false), []);
 
@@ -48,9 +48,10 @@ export function BookOpening({
     }
 
     // Match the cover rotation and follow-up reveal choreography.
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setTimeout(
       () => revealRef.current?.focus({ preventScroll: true }),
-      1_300,
+      reducedMotion ? 0 : 1_300,
     );
     return () => window.clearTimeout(timer);
   }, [hasOpened, isOpen]);
