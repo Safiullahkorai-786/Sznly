@@ -1,0 +1,49 @@
+name: Dependency security audit
+
+on:
+  push:
+    branches: [feat/phase-5-cloudflare-workers]
+  pull_request:
+    branches: [feat/phase-5-safepay-subscriptions]
+
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    name: Report dependency advisories
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install all locked dependencies
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Report advisory details
+        shell: bash
+        run: |
+          npm audit --json > /tmp/sznly-npm-audit.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('/tmp/sznly-npm-audit.json', 'utf8'));
+          console.log('Summary:', JSON.stringify(report.metadata?.vulnerabilities ?? {}, null, 2));
+          for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+            console.log(JSON.stringify({
+              package: name,
+              severity: item.severity,
+              direct: item.isDirect,
+              range: item.range,
+              fixAvailable: item.fixAvailable,
+              via: item.via.map(v => typeof v === 'string' ? v : ({
+                title: v.title,
+                url: v.url,
+                range: v.range,
+                severity: v.severity
+              }))
+            }));
+          }
+          NODE
