@@ -312,6 +312,7 @@ begin
     into v_has_premium;
 
     if not v_has_premium then
+      perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(new.owner_id::text, 0));
       select count(*)::integer into v_active_count
       from public.invitations i
       where i.owner_id = new.owner_id
