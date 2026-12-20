@@ -154,7 +154,7 @@ export default function Homepage() {
               <h2 className="mt-4 font-serif text-4xl tracking-[-0.04em] text-[#211827] sm:text-5xl">A style for every story.</h2>
               <p className="mt-4 max-w-xl leading-7 text-[#746b70]">From soft and romantic to bold and celebratory, choose a look that feels like your occasion.</p>
             </div>
-            <Link href="/create/theme" className="inline-flex items-center gap-2 text-sm font-semibold text-[#6f4d5d] transition hover:text-[#211827]">Browse themes <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link href="#themes" className="inline-flex items-center gap-2 text-sm font-semibold text-[#6f4d5d] transition hover:text-[#211827]">Browse themes <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {themes.map((theme, index) => (
