@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [chore/cloudflare-readiness, feat/phase-1-build-foundation, feat/phase-2-supabase-foundation, feat/phase-3-invitation-experience, feat/phase-4-referrals-rewards-entitlements]
+    branches: [chore/cloudflare-readiness, feat/phase-1-build-foundation, feat/phase-2-supabase-foundation, feat/phase-3-invitation-experience, feat/phase-4-referrals-rewards-entitlements, feat/phase-5-safepay-subscriptions]
 
 permissions:
   contents: read
