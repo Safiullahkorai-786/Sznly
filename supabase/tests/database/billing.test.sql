@@ -1,0 +1,13 @@
+begin;
+select plan(9);
+select has_table('public','payment_webhook_events','Safepay webhook inbox exists');
+select has_function('public','process_safepay_webhook',array['text','text','jsonb'],'Webhook processor exists');
+select ok(has_function_privilege('service_role','public.process_safepay_webhook(text,text,jsonb)','EXECUTE'),'Service role can process provider events');
+select ok(not has_function_privilege('anon','public.process_safepay_webhook(text,text,jsonb)','EXECUTE'),'Anonymous users cannot process provider events');
+select ok(not has_function_privilege('authenticated','public.process_safepay_webhook(text,text,jsonb)','EXECUTE'),'Authenticated clients cannot forge provider events');
+select ok(not has_table_privilege('authenticated','public.payment_webhook_events','SELECT'),'Users cannot read raw payment payloads');
+select ok(not has_table_privilege('anon','public.payment_webhook_events','INSERT'),'Anonymous users cannot insert webhook events');
+select ok(not has_table_privilege('authenticated','public.subscriptions','INSERT'),'Browser clients cannot create subscriptions');
+select ok((select relrowsecurity from pg_class where oid='public.payment_webhook_events'::regclass),'Webhook inbox has RLS enabled');
+select * from finish();
+rollback;
