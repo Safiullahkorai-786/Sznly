@@ -1,0 +1,13 @@
+begin;
+select plan(9);
+select has_function('public','submit_invitation_rsvp',array['text','text','boolean','integer','text'],'Guest RSVP function exists');
+select ok(has_function_privilege('anon','public.submit_invitation_rsvp(text,text,boolean,integer,text)','EXECUTE'),'Anonymous guests can call the narrow RSVP function');
+select ok(not has_table_privilege('anon','public.rsvp_responses','INSERT'),'Anonymous guests cannot insert directly into RSVP records');
+select ok(not has_function_privilege('authenticated','public.submit_invitation_rsvp(text,text,boolean,integer,text)','EXECUTE'),'Authenticated clients do not receive the public guest submission function');
+select ok((select prosecdef from pg_proc where oid='public.submit_invitation_rsvp(text,text,boolean,integer,text)'::regprocedure),'RSVP function uses a controlled definer context');
+select ok(pg_catalog.pg_get_viewdef('public.published_invitation_pages'::regclass) like '%welcome_message%','Guest-safe view includes bounded welcome message');
+select ok(exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'invitation_media_objects_guest_published_select'),'Guests can request signed URLs only through published-media policy');
+select ok(not has_table_privilege('anon','public.invitation_media','SELECT'),'Guests cannot directly read private invitation media metadata');
+select ok(has_function_privilege('anon','private.can_read_published_invitation_media(text)','EXECUTE'),'Storage policy helper is callable by the guest role');
+select * from finish();
+rollback;

@@ -1,144 +1,21 @@
 "use client";
-
 import { useEffect, useState, type FormEvent } from "react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
-
-export default function CreateEditor() {
-  const [invitationId, setInvitationId] = useState<string | null>(null);
-  const [name, setName] = useState("");
-  const [partner, setPartner] = useState("");
-  const [dressCode, setDressCode] = useState("");
-  const [rsvpEnabled, setRsvpEnabled] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadDraft() {
-      try {
-        const id = new URLSearchParams(window.location.search).get("invitationId");
-        if (!id) throw new Error("Your invitation draft is missing. Please choose an occasion and theme first.");
-
-        const supabase = getSupabaseBrowserClient();
-        const { data: { user }, error: authError } = await supabase.auth.getUser();
-        if (authError) throw authError;
-        if (!user) throw new Error("Please sign in before editing an invitation.");
-
-        const { data, error: queryError } = await supabase
-          .from("invitations")
-          .select("id, title, validated_content")
-          .eq("id", id)
-          .eq("owner_id", user.id)
-          .single();
-        if (queryError) throw queryError;
-
-        if (active) {
-          setInvitationId(data.id);
-          setName(data.title);
-          const content = data.validated_content as {
-            partner_name?: string;
-            dress_code?: string;
-            rsvp_enabled?: boolean;
-          };
-          setPartner(content.partner_name ?? "");
-          setDressCode(content.dress_code ?? "");
-          setRsvpEnabled(content.rsvp_enabled ?? false);
-        }
-      } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : "Unable to load this invitation.");
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    }
-
-    void loadDraft();
-    return () => { active = false; };
-  }, []);
-
-  async function handlePublish(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!name.trim()) {
-      setError("Invitation name is required");
-      return;
-    }
-    if (!invitationId) {
-      setError("No invitation draft is selected.");
-      return;
-    }
-
-    setError(null);
-    setIsSubmitting(true);
-    try {
-      const supabase = getSupabaseBrowserClient();
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError) throw authError;
-      if (!user) throw new Error("Please sign in before publishing an invitation.");
-
-      const { data, error: updateError } = await supabase
-        .from("invitations")
-        .update({
-          title: name.trim(),
-          validated_content: {
-            partner_name: partner.trim(),
-            dress_code: dressCode,
-            rsvp_enabled: rsvpEnabled,
-          },
-          status: "published",
-        })
-        .eq("id", invitationId)
-        .eq("owner_id", user.id)
-        .select("slug")
-        .single();
-
-      if (updateError) throw updateError;
-      if (!data?.slug) throw new Error("The invitation was not found.");
-      window.location.href = `/invite/${data.slug}`;
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to publish the invitation.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  if (isLoading) return <p className="p-8 text-taupe">Loading your draft…</p>;
-
-  return (
-    <main className="min-h-screen bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-3xl">
-        <h1 className="mb-6 text-3xl font-bold text-plum">Editor</h1>
-        {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
-        <form onSubmit={handlePublish} className="space-y-6">
-          <label className="block text-sm font-medium text-plum">Invitation name
-            <Input className="mt-2 w-full" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Sarah & Michael's Wedding" required />
-          </label>
-          <label className="block text-sm font-medium text-plum">Partner / spouse name
-            <Input className="mt-2 w-full" value={partner} onChange={(event) => setPartner(event.target.value)} placeholder="Optional" />
-          </label>
-          <label className="block text-sm font-medium text-plum">Dress code
-            <Select className="mt-2" onValueChange={setDressCode} defaultValue={dressCode}>
-              <SelectTrigger><SelectValue placeholder="No dress code" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="formal">Formal</SelectItem>
-                <SelectItem value="semi-formal">Semi-formal</SelectItem>
-                <SelectItem value="casual">Casual</SelectItem>
-                <SelectItem value="traditional">Traditional</SelectItem>
-              </SelectContent>
-            </Select>
-          </label>
-          <div className="flex items-center gap-2">
-            <Checkbox id="rsvp-enabled" checked={rsvpEnabled} onCheckedChange={setRsvpEnabled} />
-            <label htmlFor="rsvp-enabled" className="text-sm text-taupe">Enable RSVP for guests</label>
-          </div>
-          <button disabled={isSubmitting || !invitationId} type="submit" className="w-full rounded-lg bg-plum px-6 py-3 font-medium text-white transition-colors hover:bg-champagne hover:text-plum disabled:opacity-60">
-            {isSubmitting ? "Publishing…" : "Publish Invitation"}
-          </button>
-        </form>
-      </div>
-    </main>
-  );
+import { InvitationMediaManager } from "@/components/invitations/media-manager";
+type EventDraft={id:string;title:string;starts_at:string;iana_timezone:string;venue:string;address:string;dress_code:string;description:string;sort_order:number};
+const makeEvent=(zone:string,order:number):EventDraft=>({id:crypto.randomUUID(),title:"",starts_at:"",iana_timezone:zone,venue:"",address:"",dress_code:"",description:"",sort_order:order});
+function parts(date:Date,zone:string){return Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date).map(p=>[p.type,p.value]));}
+function localValue(value:string,zone:string){const p=parts(new Date(value),zone);return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;}
+function utcValue(value:string,zone:string){const [d,t]=value.split("T");const [y,m,day]=d.split("-").map(Number);const [h,min]=t.split(":").map(Number);const target=Date.UTC(y,m-1,day,h,min);let guess=target;for(let n=0;n<4;n++){const p=parts(new Date(guess),zone);const represented=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);const delta=target-represented;guess+=delta;if(!delta)break;}const iso=new Date(guess).toISOString();if(localValue(iso,zone)!==value)throw new Error("That local time is invalid in the selected time zone.");return iso;}
+export default function CreateEditor(){
+ const [invitationId,setInvitationId]=useState<string|null>(null),[slug,setSlug]=useState<string|null>(null),[name,setName]=useState(""),[partner,setPartner]=useState(""),[welcome,setWelcome]=useState("With joy in our hearts, we invite you to celebrate with us."),[rsvpEnabled,setRsvpEnabled]=useState(true),[events,setEvents]=useState<EventDraft[]>([]),[error,setError]=useState<string|null>(null),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false);
+ useEffect(()=>{let active=true;(async()=>{try{const id=new URLSearchParams(window.location.search).get("invitationId");if(!id)throw new Error("Your invitation draft is missing.");const s=getSupabaseBrowserClient();const {data:{user},error:authError}=await s.auth.getUser();if(authError)throw authError;if(!user)throw new Error("Please sign in before editing.");const [{data,error:ie},{data:rows,error:ee}]=await Promise.all([s.from("invitations").select("id,slug,title,validated_content").eq("id",id).eq("owner_id",user.id).single(),s.from("invitation_events").select("id,title,starts_at,iana_timezone,venue,address,dress_code,description,sort_order").eq("invitation_id",id).order("sort_order")]);if(ie)throw ie;if(ee)throw ee;if(!active)return;setInvitationId(data.id);setSlug(data.slug);setName(data.title);const c=data.validated_content as {partner_name?:string;welcome_message?:string;rsvp_enabled?:boolean};setPartner(c.partner_name??"");setWelcome(c.welcome_message??"With joy in our hearts, we invite you to celebrate with us.");setRsvpEnabled(c.rsvp_enabled??true);const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";setEvents((rows??[]).map(r=>({id:r.id,title:r.title,starts_at:localValue(r.starts_at,r.iana_timezone),iana_timezone:r.iana_timezone,venue:r.venue??"",address:r.address??"",dress_code:r.dress_code??"",description:r.description??"",sort_order:r.sort_order})).concat(rows?.length?[]:[makeEvent(zone,0)]));}catch(e){if(active)setError(e instanceof Error?e.message:"Unable to load invitation.");}finally{if(active)setLoading(false);}})();return()=>{active=false};},[]);
+ const patch=(index:number,values:Partial<EventDraft>)=>setEvents(current=>current.map((e,i)=>i===index?{...e,...values}:e));
+ async function publish(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!invitationId||!name.trim()||!events.length||events.some(x=>!x.title.trim()||!x.starts_at||!x.iana_timezone.trim())){setError("Add an invitation title and complete every function's name, date, time, and time zone.");return;}setError(null);setSaving(true);try{const s=getSupabaseBrowserClient();const {data:{user},error:authError}=await s.auth.getUser();if(authError)throw authError;if(!user)throw new Error("Please sign in before publishing.");const rows=events.map(x=>({id:x.id,invitation_id:invitationId,title:x.title.trim(),starts_at:utcValue(x.starts_at,x.iana_timezone.trim()),iana_timezone:x.iana_timezone.trim(),venue:x.venue.trim()||null,address:x.address.trim()||null,dress_code:x.dress_code||null,description:x.description.trim()||null,sort_order:x.sort_order}));const {error:saveEvents}=await s.from("invitation_events").upsert(rows,{onConflict:"id"});if(saveEvents)throw saveEvents;const ids=rows.map(x=>x.id);const {error:removeEvents}=await s.from("invitation_events").delete().eq("invitation_id",invitationId).not("id","in",`(${ids.join(",")})`);if(removeEvents)throw removeEvents;const {data,error:save}=await s.from("invitations").update({title:name.trim(),validated_content:{partner_name:partner.trim(),welcome_message:welcome.trim(),rsvp_enabled:rsvpEnabled},status:"published"}).eq("id",invitationId).eq("owner_id",user.id).select("slug").single();if(save)throw save;if(!data?.slug)throw new Error("Invitation not found.");window.location.href=`/invite/${data.slug}`;}catch(e){setError(e instanceof Error?e.message:"Unable to publish.");}finally{setSaving(false);}}
+ if(loading)return <p className="p-8 text-taupe">Loading your draft…</p>;
+ return <main className="min-h-screen bg-[#faf8f5] px-4 py-10 sm:px-6"><div className="mx-auto max-w-3xl"><p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#9a7b79]">Sznly · Invitation studio</p><h1 className="mt-3 text-3xl font-semibold text-plum">Bring your celebration to life</h1><p className="mt-2 text-sm text-taupe">Create a schedule for every part of your celebration.</p>{error&&<p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+ <form onSubmit={publish} className="mt-8 space-y-7"><section className="rounded-2xl border border-[#e8e1da] bg-white p-5 sm:p-7"><h2 className="text-lg font-semibold text-plum">The invitation</h2><div className="mt-5 grid gap-5"><label className="text-sm font-medium text-plum">Invitation title<Input className="mt-2 w-full" value={name} maxLength={160} onChange={e=>setName(e.target.value)} required /></label><label className="text-sm font-medium text-plum">Partner / celebrant names<Input className="mt-2 w-full" value={partner} maxLength={120} onChange={e=>setPartner(e.target.value)} /></label><label className="text-sm font-medium text-plum">Welcome message<textarea className="mt-2 min-h-24 w-full rounded-lg border border-[#e8e1da] p-3 text-sm" value={welcome} maxLength={1000} onChange={e=>setWelcome(e.target.value)} /></label></div></section>
+ <section className="rounded-2xl border border-[#e8e1da] bg-white p-5 sm:p-7"><div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold text-plum">Celebration schedule</h2><p className="mt-1 text-sm text-taupe">Add Mehndi, Nikah, Baraat, Walima, or any function.</p></div><button type="button" onClick={()=>setEvents(current=>[...current,makeEvent(current[0]?.iana_timezone||"UTC",Math.max(-1,...current.map(x=>x.sort_order))+1)])} className="shrink-0 rounded-lg border border-plum px-3 py-2 text-sm text-plum">+ Add event</button></div><div className="mt-5 space-y-5">{events.map((item,index)=><article key={item.id} className="rounded-xl border border-[#e8e1da] p-4 sm:p-5"><div className="mb-4 flex items-center justify-between"><h3 className="font-semibold text-plum">Function {index+1}</h3><button type="button" disabled={events.length===1} onClick={()=>setEvents(current=>current.filter((_,i)=>i!==index))} className="text-sm text-red-600 disabled:opacity-40">Remove</button></div><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-plum sm:col-span-2">Function name<Input className="mt-1 w-full" value={item.title} maxLength={120} onChange={e=>patch(index,{title:e.target.value})} required placeholder="Mehndi / Nikah / Baraat / Walima" /></label><label className="text-sm font-medium text-plum">Date & time<Input className="mt-1 w-full" type="datetime-local" value={item.starts_at} onChange={e=>patch(index,{starts_at:e.target.value})} required /></label><label className="text-sm font-medium text-plum">IANA time zone<Input className="mt-1 w-full" value={item.iana_timezone} maxLength={64} onChange={e=>patch(index,{iana_timezone:e.target.value})} required placeholder="Asia/Karachi" /></label><label className="text-sm font-medium text-plum">Venue<Input className="mt-1 w-full" value={item.venue} maxLength={160} onChange={e=>patch(index,{venue:e.target.value})} /></label><label className="text-sm font-medium text-plum">Dress code<select className="mt-1 h-10 w-full rounded-lg border border-[#e8e1da] bg-white px-3" value={item.dress_code} onChange={e=>patch(index,{dress_code:e.target.value})}><option value="">No dress code</option><option value="formal">Formal</option><option value="semi-formal">Semi-formal</option><option value="casual">Casual</option><option value="traditional">Traditional</option></select></label><label className="text-sm font-medium text-plum sm:col-span-2">Venue address<Input className="mt-1 w-full" value={item.address} maxLength={500} onChange={e=>patch(index,{address:e.target.value})} /></label><label className="text-sm font-medium text-plum sm:col-span-2">Guest note<textarea className="mt-1 min-h-20 w-full rounded-lg border border-[#e8e1da] p-3 text-sm" value={item.description} maxLength={2000} onChange={e=>patch(index,{description:e.target.value})} /></label></div></article>)}</div></section>
+ {invitationId&&<InvitationMediaManager invitationId={invitationId}/>}<section className="rounded-2xl border border-[#e8e1da] bg-white p-5 sm:p-7"><h2 className="text-lg font-semibold text-plum">Guest responses</h2><label className="mt-4 flex items-start gap-3 text-sm text-taupe"><input type="checkbox" checked={rsvpEnabled} onChange={e=>setRsvpEnabled(e.target.checked)} className="mt-1 size-4 accent-[#8b526b]"/><span><strong className="text-plum">Enable RSVP</strong><br/>Let guests confirm attendance and leave a message.</span></label></section><div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">{slug&&<a href={`/invite/${slug}`} target="_blank" rel="noreferrer" className="text-sm text-taupe underline">Open current invitation</a>}<button disabled={saving||!invitationId} type="submit" className="rounded-xl bg-plum px-7 py-3 font-medium text-white disabled:opacity-60">{saving?"Publishing…":"Save details & publish"}</button></div></form></div></main>;
 }
