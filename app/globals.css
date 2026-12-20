@@ -401,7 +401,6 @@ button, input, select, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .sznly-wedding-book, .sznly-wedding-book-cover, .sznly-wedding-name-reveal, .sznly-wedding-date-value { transition: none !important; transform: none !important; }
   .sznly-wedding-book-scene.is-open .sznly-wedding-book-cover { opacity: 0; }
-  .sznly-wedding-name-reveal { opacity: 1; }
 }
 
 .sznly-wedding-intro-actions { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
