@@ -6,6 +6,8 @@ export default defineConfig({
     name: "sznly",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-20",
+    workersDev: true,
+    previewUrls: false,
     observability: {
       enabled: true,
       logs: { enabled: true },
