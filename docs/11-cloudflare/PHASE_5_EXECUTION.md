@@ -46,3 +46,16 @@ If a critical feature used by Sznly is incompatible, use the documented OpenNext
 - Never cache authenticated dashboard, editor, billing, or private RSVP responses publicly.
 - Do not replace the production Pages hostname until the Worker is built and tested.
 - Preserve a rollback path to the existing Pages deployment and record the Worker version/commit SHA.
+
+## First isolated Worker deployment
+
+- Worker: `sznly`
+- Public test hostname: `https://sznly.safiullahkorai600.workers.dev`
+- Cloudflare Worker version: `5ecf9004-717b-441d-ba83-814868637c9c`
+- Initial source commit: `599fce52c6dcc9414b6370b3b4bfa892d41dd02c`
+- Deployment command: `npx cf deploy --force`
+- Build completed and uploaded 35 static assets; Cloudflare reported a 33 ms Worker startup time.
+- The next gate is an external HTTPS smoke test before moving the custom hostname.
+
+The Worker currently points at the connected Supabase project. That project still has no Sznly application migrations/tables or Storage buckets, and the server-only Supabase secret key and Safepay credentials are not configured. Therefore this deployment proves the Worker runtime and public homepage path, not the complete authenticated SaaS lifecycle. Keep the Pages hostname in place until the database environment is prepared and the application routes are verified.
+
