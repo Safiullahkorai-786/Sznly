@@ -3,9 +3,9 @@
 import { useRef, type PointerEvent, type ReactNode } from "react";
 
 export type GestureDirection = "left" | "right" | "up" | "down";
-export type GestureAxis = "horizontal" | "vertical" | "both";
+export export type GestureAxis = "horizontal" | "vertical" | "both";
 
-type GestureSurfaceProps = {
+export type GestureSurfaceProps = {
   children: ReactNode;
   onSwipe?: (direction: GestureDirection) => void;
   /** Normalized 0..1 progress for a downward pull on a dedicated vertical handle. */
