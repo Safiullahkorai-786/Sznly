@@ -46,6 +46,7 @@ create table public.invitations (
   constraint invitations_occasion_owner_fk
     foreign key (occasion_id, owner_id)
     references public.occasions(id, owner_id) on delete cascade,
+  constraint invitations_id_owner_unique unique (id, owner_id),
   constraint invitations_publication_window_check
     check (status <> 'published' or (
       published_at is not null and expires_at is not null and expires_at > published_at

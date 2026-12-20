@@ -131,17 +131,19 @@ select is(
   'another user cannot read the owner invitation events'
 );
 
+update public.invitations
+set title = 'Unauthorized edit'
+where id = '40000000-0000-4000-8000-000000000004';
+
+reset role;
+
 select is(
-  (with changed as (
-    update public.invitations set title = 'Unauthorized edit'
-    where id = '40000000-0000-4000-8000-000000000004'
-    returning id
-  ) select count(*) from changed),
-  0::bigint,
+  (select title from public.invitations
+   where id = '40000000-0000-4000-8000-000000000004'),
+  'Edited Owner Wedding',
   'another user cannot update the owner invitation'
 );
 
-reset role;
 set local role anon;
 set local request.jwt.claim.sub = '';
 
