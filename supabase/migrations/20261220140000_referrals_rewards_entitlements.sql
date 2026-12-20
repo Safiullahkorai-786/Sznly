@@ -133,6 +133,7 @@ declare
   v_code public.referral_codes%rowtype;
   v_referral_id uuid;
   v_email_confirmed_at timestamptz;
+  v_created_at timestamptz;
 begin
   if v_user_id is null then
     raise exception 'authentication required' using errcode = '28000';
@@ -141,10 +142,13 @@ begin
     raise exception 'invalid referral code' using errcode = '22023';
   end if;
 
-  select email_confirmed_at into v_email_confirmed_at
+  select email_confirmed_at, created_at into v_email_confirmed_at, v_created_at
   from auth.users where id = v_user_id;
   if v_email_confirmed_at is null then
     raise exception 'verify your email before claiming a referral code' using errcode = '42501';
+  end if;
+  if v_created_at < pg_catalog.now() - interval '7 days' then
+    raise exception 'referral codes can only be claimed within seven days of account creation' using errcode = '42501';
   end if;
 
   select * into v_code
@@ -236,7 +240,7 @@ as $$
 declare
   v_referral public.referrals%rowtype;
 begin
-  if new.status = 'published' and old.status is distinct from 'published' then
+  if new.status = 'published' and (tg_op = 'INSERT' or old.status is distinct from 'published') then
     select * into v_referral
     from public.referrals
     where referred_user_id = new.owner_id and status = 'pending'
@@ -257,7 +261,7 @@ end;
 $$;
 
 create trigger invitation_qualifies_referral
-  after update of status on public.invitations
+  after insert or update of status on public.invitations
   for each row execute function private.qualify_referral_after_first_publish();
 
 revoke all on function public.get_or_create_referral_code() from public, anon;
@@ -288,7 +292,7 @@ declare
   v_has_premium boolean;
   v_active_count integer;
 begin
-  if new.status = 'published' and old.status is distinct from 'published' then
+  if new.status = 'published' and (tg_op = 'INSERT' or old.status is distinct from 'published') then
     select
       exists (
         select 1 from public.subscriptions s
@@ -326,7 +330,7 @@ end;
 $$;
 
 create trigger invitations_enforce_plan_limit
-  before update of status on public.invitations
+  before insert or update of status on public.invitations
   for each row execute function private.enforce_invitation_plan_limit();
 
 revoke all on function private.enforce_invitation_plan_limit() from public, anon, authenticated;
