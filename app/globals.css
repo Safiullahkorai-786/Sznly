@@ -727,3 +727,20 @@ button, input, select, textarea { font: inherit; }
   .studio-phone-screen.is-open .studio-preview-cover { transform: none; opacity: 0; }
   .studio-phone-screen .studio-preview-reveal { opacity: 1; transform: none; }
 }
+
+
+/* Occasion-specific opening choreography in the live studio preview */
+.studio-phone[data-occasion="wedding"] .studio-preview-cover { transform-origin: left center; }
+.studio-phone[data-occasion="birthday"] .studio-preview-cover { transform-origin: center top; transform: rotateX(0deg); }
+.studio-phone[data-occasion="birthday"] .studio-phone-screen.is-open .studio-preview-cover { transform: perspective(700px) rotateX(72deg) translateY(-12px); opacity: .08; }
+.studio-phone[data-occasion="christmas"] .studio-preview-cover { transform-origin: center center; }
+.studio-phone[data-occasion="christmas"] .studio-phone-screen.is-open .studio-preview-cover { transform: translateY(-135%) rotate(-5deg); opacity: .08; }
+.studio-phone[data-occasion="halloween"] .studio-preview-cover { transform-origin: left center; }
+.studio-phone[data-occasion="halloween"] .studio-phone-screen.is-open .studio-preview-cover { transform: rotateY(-168deg) rotateX(-3deg); }
+.studio-phone[data-occasion="farewell"] .studio-preview-cover { transform-origin: center center; }
+.studio-phone[data-occasion="farewell"] .studio-phone-screen.is-open .studio-preview-cover { transform: translateX(135%) rotate(9deg); opacity: .08; }
+.studio-phone[data-occasion="celebration"] .studio-preview-cover { transform-origin: center center; }
+.studio-phone[data-occasion="celebration"] .studio-phone-screen.is-open .studio-preview-cover { transform: scale(1.5) rotate(14deg); opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-phone[data-occasion] .studio-phone-screen.is-open .studio-preview-cover { transform: none; opacity: 0; }
+}
