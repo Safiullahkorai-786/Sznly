@@ -5,6 +5,7 @@
 - A referred account must be authenticated and have a confirmed email to claim a code.
 - Each account can claim at most one referral code; self-referrals are rejected.
 - Code usage is locked and incremented transactionally, with a one-use default cap.
+- A referral code can be claimed only by a verified account created within the previous seven days.
 - A referral qualifies only after the referred account publishes its first invitation.
 
 ## Reward value and redemption
@@ -15,6 +16,7 @@
 
 ## Plans and subscription foundation
 - A plan catalog stores feature flags and limits for Free, Premium Monthly, and Premium Yearly.
+- The Free plan's one-active-published-invitation limit is enforced in a database trigger; a redeemed Premium entitlement or active paid subscription bypasses that limit.
 - Prices are intentionally unset for paid tiers and checkout is disabled until pricing, payment provider, tax, refund, and webhook policy are approved.
 - Subscription records are provider-neutral. Browser clients can read their own records but cannot create or modify subscription status.
 - No payment provider is connected and no real charge or production subscription is created in this phase.
