@@ -380,7 +380,7 @@ button, input, select, textarea { font: inherit; }
 .sznly-wedding-date-card.is-revealed .sznly-wedding-date-value { opacity: 1; transform: translateY(0); }
 .sznly-wedding-tassel-row { display: flex; flex-direction: column; align-items: center; margin-top: 1rem; }
 .sznly-wedding-tassel-line { width: 1px; height: 18px; background: linear-gradient(#d9bca7,rgba(217,188,167,.25)); }
-.sznly-wedding-tassel { display: flex; min-width: 48px; min-height: 55px; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0 14px 8px; border: 0; background: transparent; cursor: grab; touch-action: pan-x; }
+.sznly-wedding-tassel { display: flex; min-width: 48px; min-height: 55px; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0 14px 8px; border: 0; background: transparent; cursor: grab; touch-action: pan-x; transition: transform 120ms ease-out; }
 .sznly-wedding-tassel:active { cursor: grabbing; }
 .sznly-wedding-tassel:focus-visible { outline: 2px solid #f2d9b9; outline-offset: 2px; border-radius: 999px; }
 .sznly-wedding-tassel-loop { width: 12px; height: 12px; border: 2px solid #d9b16f; border-radius: 50%; }
