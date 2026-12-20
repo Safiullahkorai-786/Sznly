@@ -28,7 +28,7 @@ The database function:
 - Trims and bounds guest name and message fields.
 - Restricts guest count to 1–20.
 - Serializes submissions for each invitation with a transaction advisory lock.
-- Enforces a rolling cap of 10 submissions per invitation per 10 minutes.
+- Enforces a rolling cap of 100 submissions per invitation per 10 minutes.
 - Inserts the response without granting guests direct table INSERT privileges.
 
 The cap is a basic shared-invitation safeguard, not a complete abuse-prevention system. Before production launch, add CAPTCHA or another challenge and request-level abuse controls. Avoid collecting unnecessary guest personal data.

@@ -44,7 +44,7 @@ begin
 
   if (select pg_catalog.count(*) from public.rsvp_responses r
       where r.invitation_id = v_invitation_id
-        and r.submitted_at > pg_catalog.now() - interval '10 minutes') >= 10 then
+        and r.submitted_at > pg_catalog.now() - interval '10 minutes') >= 100 then
     raise exception 'RSVP rate limit reached' using errcode = 'P0001';
   end if;
 
