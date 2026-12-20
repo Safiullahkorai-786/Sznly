@@ -3,6 +3,8 @@ import type { CSSProperties } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getInvitationTheme } from "@/lib/themeRegistry";
 import { RsvpForm } from "@/components/invitations/rsvp-form";
+import { WeddingBookExperience } from "@/components/invitations/experience/wedding-book-experience";
+import { ScrollReveal } from "@/components/invitations/experience/scroll-reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -40,22 +42,34 @@ export default async function PublicInvitationPage({ params }: { params: Promise
     return signedError || !signed?.signedUrl ? null : { ...item, url: signed.signedUrl };
   }));
   const visibleMedia = mediaWithUrls.filter((item): item is NonNullable<typeof item> => item !== null);
+  const isWedding = invitation.occasion_type.toLowerCase() === "wedding";
+  const firstEvent = invitation.events[0] ?? null;
 
   return (
     <main style={style} className="min-h-screen bg-[var(--theme-background)] px-4 py-12 text-[var(--theme-foreground)] sm:py-16">
       <article className="mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-[var(--theme-accent)]/60 bg-white/75 shadow-xl shadow-black/5">
         <div className="h-2 w-full bg-[var(--theme-primary)]" />
-        <header className="px-6 pb-10 pt-12 text-center sm:px-14 sm:pt-16">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--theme-primary)]">{invitation.occasion_title}</p>
-          <div className="mx-auto my-7 h-px w-16 bg-[var(--theme-accent)]" />
-          <p className="text-sm uppercase tracking-[0.2em] opacity-70">Together with their families</p>
-          <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-6xl" style={{ fontFamily: theme.typography.display }}>{invitation.title}</h1>
-          {invitation.content.partner_name && <p className="mt-5 text-lg opacity-80">{invitation.content.partner_name}</p>}
-          <p className="mx-auto mt-6 max-w-xl text-base leading-7 opacity-75">{invitation.content.welcome_message || "With joy in our hearts, we invite you to celebrate with us."}</p>
-          <p className="mt-8 text-xs uppercase tracking-[0.24em] opacity-60">The pleasure of your company is requested</p>
-        </header>
+        {isWedding ? (
+          <WeddingBookExperience
+            title={invitation.title}
+            partnerName={invitation.content.partner_name}
+            welcomeMessage={invitation.content.welcome_message}
+            eventDate={firstEvent?.starts_at}
+            timeZone={firstEvent?.iana_timezone}
+            eventName={firstEvent?.title}
+          />
+        ) : (
+          <header className="px-6 pb-10 pt-12 text-center sm:px-14 sm:pt-16">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--theme-primary)]">{invitation.occasion_title}</p>
+            <div className="mx-auto my-7 h-px w-16 bg-[var(--theme-accent)]" />
+            <p className="text-sm uppercase tracking-[0.2em] opacity-70">The pleasure of your company is requested</p>
+            <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-6xl" style={{ fontFamily: theme.typography.display }}>{invitation.title}</h1>
+            {invitation.content.partner_name && <p className="mt-5 text-lg opacity-80">{invitation.content.partner_name}</p>}
+            <p className="mx-auto mt-6 max-w-xl text-base leading-7 opacity-75">{invitation.content.welcome_message || "With joy in our hearts, we invite you to celebrate with us."}</p>
+          </header>
+        )}
 
-        <section className="border-t border-[var(--theme-accent)]/50 px-6 py-9 sm:px-14">
+        <ScrollReveal as="section" className="border-t border-[var(--theme-accent)]/50 px-6 py-9 sm:px-14">
           <h2 className="text-center text-2xl font-semibold" style={{ fontFamily: theme.typography.display }}>The celebration</h2>
           {invitation.events.length === 0 ? <p className="mt-5 text-center text-sm opacity-70">Event details will be shared soon.</p> : (
             <div className="mt-7 space-y-4">
@@ -74,10 +88,10 @@ export default async function PublicInvitationPage({ params }: { params: Promise
               ))}
             </div>
           )}
-        </section>
+        </ScrollReveal>
 
         {visibleMedia.length > 0 && (
-          <section className="border-t border-[var(--theme-accent)]/50 px-6 py-8 sm:px-14">
+          <ScrollReveal as="section" className="border-t border-[var(--theme-accent)]/50 px-6 py-8 sm:px-14">
             <h2 className="text-center text-xl font-semibold" style={{ fontFamily: theme.typography.display }}>A little more to remember</h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {visibleMedia.map((item) => <figure key={item.id} className="overflow-hidden rounded-xl bg-[var(--theme-background)]">
@@ -87,15 +101,15 @@ export default async function PublicInvitationPage({ params }: { params: Promise
                 {item.alt_text && item.media_type === "photo" && <figcaption className="p-3 text-center text-xs opacity-70">{item.alt_text}</figcaption>}
               </figure>)}
             </div>
-          </section>
+          </ScrollReveal>
         )}
 
         {invitation.content.rsvp_enabled && (
-          <section className="border-t border-[var(--theme-accent)]/50 bg-[var(--theme-background)]/70 px-6 py-9 sm:px-14">
+          <ScrollReveal as="section" className="border-t border-[var(--theme-accent)]/50 bg-[var(--theme-background)]/70 px-6 py-9 sm:px-14">
             <h2 className="text-center text-2xl font-semibold" style={{ fontFamily: theme.typography.display }}>Kindly reply</h2>
             <p className="mt-2 text-center text-sm opacity-70">Please let the hosts know if you can join.</p>
             <div className="mx-auto max-w-lg"><RsvpForm slug={slug} /></div>
-          </section>
+          </ScrollReveal>
         )}
         <footer className="border-t border-[var(--theme-accent)]/50 px-6 py-8 text-center"><p className="text-xs uppercase tracking-[0.24em] opacity-60">With love · Sznly</p></footer>
       </article>

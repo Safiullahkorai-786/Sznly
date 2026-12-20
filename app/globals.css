@@ -233,3 +233,182 @@ button, input, select, textarea { font: inherit; }
   .sznly-scroll-reveal { opacity: 1 !important; }
   .sznly-book-scene.is-open .sznly-book-cover { opacity: 0; }
 }
+
+
+/* Phase 5B — Wedding book, names and tactile save-the-date reveal */
+.sznly-wedding-opening {
+  --wedding-ivory: #f7f0e5;
+  --wedding-champagne: #d9bca7;
+  --wedding-gold: #cda66c;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: min(900px, 96svh);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(3.5rem, 8vw, 6.5rem) 1.25rem 4rem;
+  color: #f7f2ec;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(139, 75, 91, .38), transparent 46%),
+    radial-gradient(ellipse at 50% 95%, rgba(205, 166, 108, .13), transparent 43%),
+    #211827;
+}
+.sznly-wedding-opening > .sznly-particle-layer { z-index: 0; }
+.sznly-wedding-book-scene {
+  position: relative;
+  z-index: 1;
+  width: min(68vw, 310px);
+  aspect-ratio: .72;
+  perspective: 1900px;
+  filter: drop-shadow(0 34px 34px rgba(0,0,0,.38));
+}
+.sznly-wedding-book {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(3deg) rotateY(-8deg);
+  transform-style: preserve-3d;
+  transition: transform 900ms cubic-bezier(.2,.75,.18,1);
+}
+.sznly-wedding-book-scene.is-open .sznly-wedding-book {
+  transform: rotateX(1deg) rotateY(0deg) translateX(24%);
+}
+.sznly-wedding-book-pages {
+  position: absolute;
+  inset: 1.5% 1% 1.5% 5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 3px 13px 13px 3px;
+  color: #392634;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(217,188,167,.35), transparent 48%),
+    linear-gradient(135deg, #fffaf2, #eee0d1);
+  box-shadow: inset 9px 0 12px rgba(71,43,40,.13), 8px 8px 0 #d4c2ac, 12px 12px 0 #9e7d6f;
+  transform: translateZ(-13px);
+}
+.sznly-wedding-page-ornament { color: #b58a75; font-size: 2rem; }
+.sznly-wedding-page-kicker { margin-top: 1.5rem; color: #986c70; font-size: .58rem; letter-spacing: .26em; text-transform: uppercase; }
+.sznly-wedding-page-monogram { margin-top: .8rem; font-family: Georgia,serif; font-size: 2rem; font-style: italic; }
+.sznly-wedding-page-rule { width: 32%; height: 1px; margin-top: 1.4rem; background: #b58a75; }
+.sznly-wedding-page-note { margin-top: 1.2rem; color: #75616a; font-size: .7rem; letter-spacing: .1em; }
+.sznly-wedding-book-cover {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 0 4%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7%;
+  border: 1px solid rgba(239,211,185,.72);
+  border-radius: 4px 15px 15px 4px;
+  color: #f6e5cf;
+  background:
+    radial-gradient(ellipse at 48% 42%, rgba(151,75,83,.52), transparent 58%),
+    linear-gradient(135deg, #6e263b 0%, #3a1c30 48%, #241827 100%);
+  box-shadow: inset 0 0 0 5px rgba(217,188,167,.1), inset 0 0 0 7px rgba(217,188,167,.38), inset 12px 0 18px rgba(0,0,0,.22);
+  transform: translateZ(14px);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  transition: transform 1250ms cubic-bezier(.2,.72,.12,1), box-shadow 700ms ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sznly-wedding-book-cover:hover { box-shadow: inset 0 0 0 5px rgba(217,188,167,.14), inset 0 0 0 7px rgba(217,188,167,.55), inset 12px 0 18px rgba(0,0,0,.22), 0 0 42px rgba(217,188,167,.12); }
+.sznly-wedding-book-cover:focus-visible { outline: 3px solid #f2d9b9; outline-offset: 8px; }
+.sznly-wedding-book-scene.is-open .sznly-wedding-book-cover { transform: translateZ(14px) rotateY(-158deg); pointer-events: none; }
+.sznly-wedding-cover-frame {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(231,196,157,.4);
+  border-radius: 2px 10px 10px 2px;
+  background: linear-gradient(110deg, rgba(255,255,255,.045), transparent 22%, transparent 80%, rgba(255,255,255,.05));
+}
+.sznly-wedding-cover-emblem {
+  display: grid;
+  width: 66px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgba(217,188,167,.75);
+  border-radius: 50%;
+  color: #e5c3a4;
+  font-family: Georgia,serif;
+  font-size: 2.5rem;
+  font-style: italic;
+  box-shadow: 0 0 30px rgba(217,188,167,.13);
+}
+.sznly-wedding-cover-wordmark { margin-top: 1rem; font-family: Georgia,serif; font-size: 2.4rem; letter-spacing: -.06em; }
+.sznly-wedding-cover-rule { width: 30%; height: 1px; margin-top: 1.2rem; background: rgba(217,188,167,.7); }
+.sznly-wedding-cover-caption { margin-top: 1.1rem; font-size: .58rem; letter-spacing: .23em; text-transform: uppercase; }
+.sznly-wedding-cover-prompt { margin-top: auto; padding-bottom: 8%; color: rgba(247,242,236,.65); font-size: .58rem; letter-spacing: .18em; text-transform: uppercase; }
+.sznly-wedding-book-spine { position: absolute; z-index: 4; top: 1%; bottom: 1%; left: 3.2%; width: 5%; border-radius: 3px 0 0 3px; background: linear-gradient(90deg,#2a1826,#9a5960 45%,#492338); transform: translateZ(17px); pointer-events: none; }
+.sznly-wedding-opening-hint { position: relative; z-index: 1; margin: 2rem 0 0; color: rgba(247,242,236,.58); font-size: .65rem; letter-spacing: .18em; text-transform: uppercase; }
+.sznly-wedding-name-reveal {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 640px);
+  margin-top: 2.25rem;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 750ms ease 420ms, transform 850ms cubic-bezier(.2,.7,.2,1) 420ms;
+  pointer-events: none;
+}
+.sznly-wedding-name-reveal.is-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.sznly-wedding-name-reveal:focus { outline: none; }
+.sznly-wedding-eyebrow { color: #d9bca7; font-size: .62rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; }
+.sznly-wedding-names { display: block; margin: 1rem 0 0; font-family: Georgia,"Times New Roman",serif; font-size: clamp(2rem,7vw,4.4rem); font-weight: 400; line-height: 1.05; overflow-wrap: anywhere; }
+.sznly-wedding-welcome { max-width: 38rem; margin: 1.35rem auto 0; color: rgba(247,242,236,.78); font-size: .94rem; line-height: 1.8; }
+.sznly-wedding-date-card { position: relative; width: min(100%, 450px); min-height: 220px; margin: 2.5rem auto 0; padding: 1.8rem 1.5rem 1.5rem; overflow: hidden; border: 1px solid rgba(217,188,167,.42); border-radius: 4px; background: linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025)); box-shadow: 0 18px 50px rgba(0,0,0,.14), inset 0 0 0 5px rgba(217,188,167,.045); }
+.sznly-wedding-date-card::before, .sznly-wedding-date-card::after { position: absolute; width: 42px; height: 42px; border-color: rgba(217,188,167,.5); border-style: solid; content: ""; }
+.sznly-wedding-date-card::before { top: 9px; left: 9px; border-width: 1px 0 0 1px; }
+.sznly-wedding-date-card::after { right: 9px; bottom: 9px; border-width: 0 1px 1px 0; }
+.sznly-wedding-date-label { color: #d9bca7; font-size: .62rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; }
+.sznly-wedding-date-hidden { margin-top: 1.2rem; transition: opacity 350ms ease; }
+.sznly-wedding-date-placeholder { color: rgba(247,242,236,.5); font-family: Georgia,serif; font-size: 1.2rem; font-style: italic; }
+.sznly-wedding-date-value { display: flex; min-height: 48px; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; margin-top: 1.1rem; opacity: 0; transform: translateY(10px); transition: opacity 600ms ease, transform 700ms ease; }
+.sznly-wedding-date-value strong { color: #f7e8d4; font-family: Georgia,"Times New Roman",serif; font-size: clamp(1.25rem,4vw,1.8rem); font-weight: 400; }
+.sznly-wedding-event-name { color: rgba(247,242,236,.66); font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; }
+.sznly-wedding-date-card.is-revealed .sznly-wedding-date-hidden { display: none; }
+.sznly-wedding-date-card.is-revealed .sznly-wedding-date-value { opacity: 1; transform: translateY(0); }
+.sznly-wedding-tassel-row { display: flex; flex-direction: column; align-items: center; margin-top: 1rem; }
+.sznly-wedding-tassel-line { width: 1px; height: 18px; background: linear-gradient(#d9bca7,rgba(217,188,167,.25)); }
+.sznly-wedding-tassel { display: flex; min-width: 48px; min-height: 55px; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0 14px 8px; border: 0; background: transparent; cursor: grab; touch-action: pan-x; transition: transform 120ms ease-out; }
+.sznly-wedding-tassel:active { cursor: grabbing; }
+.sznly-wedding-tassel:focus-visible { outline: 2px solid #f2d9b9; outline-offset: 2px; border-radius: 999px; }
+.sznly-wedding-tassel-loop { width: 12px; height: 12px; border: 2px solid #d9b16f; border-radius: 50%; }
+.sznly-wedding-tassel-drop { width: 2px; height: 14px; background: #d9b16f; }
+.sznly-wedding-tassel-tip { width: 15px; height: 18px; border-radius: 2px 2px 7px 7px; background: linear-gradient(90deg,#9d713d,#e5c27e 45%,#a87c43); box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.sznly-wedding-tassel-instruction { margin-top: .35rem; color: rgba(247,242,236,.5); font-size: .56rem; letter-spacing: .16em; text-transform: uppercase; }
+.sznly-wedding-date-replay, .sznly-wedding-replay { margin-top: 1rem; border: 1px solid rgba(217,188,167,.4); border-radius: 999px; padding: .55rem 1rem; color: #f7f2ec; background: rgba(255,255,255,.05); font-size: .68rem; cursor: pointer; }
+.sznly-wedding-replay { margin-top: 1.5rem; }
+.sznly-wedding-date-replay:focus-visible, .sznly-wedding-replay:focus-visible { outline: 2px solid #f2d9b9; outline-offset: 4px; }
+@media (max-width: 640px) {
+  .sznly-wedding-opening { min-height: 90svh; padding-top: 3.5rem; }
+  .sznly-wedding-book-scene { width: min(70vw, 265px); }
+  .sznly-wedding-book-scene.is-open .sznly-wedding-book { transform: rotateX(1deg) rotateY(0deg) translateX(17%); }
+  .sznly-wedding-cover-emblem { width: 52px; font-size: 2rem; }
+  .sznly-wedding-date-card { min-height: 210px; padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sznly-wedding-book, .sznly-wedding-book-cover, .sznly-wedding-name-reveal, .sznly-wedding-date-value { transition: none !important; transform: none !important; }
+  .sznly-wedding-book-scene.is-open .sznly-wedding-book-cover { opacity: 0; }
+}
+
+.sznly-wedding-intro-actions { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.sznly-wedding-skip { margin-top: .9rem; border: 0; padding: .35rem .6rem; color: rgba(247,242,236,.56); background: transparent; font-size: .62rem; letter-spacing: .12em; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.sznly-wedding-skip:focus-visible { outline: 2px solid #f2d9b9; outline-offset: 4px; border-radius: 4px; }
+
+.sznly-wedding-book-scene.is-skipped .sznly-wedding-book { transform: rotateX(1deg) rotateY(0deg) translateX(24%); transition: none; }
+.sznly-wedding-book-scene.is-skipped .sznly-wedding-book-cover { transform: translateZ(14px) rotateY(-158deg); transition: none; }
+.sznly-wedding-name-reveal.is-skipped { opacity: 1; transform: none; transition: none; }
+@media (max-width: 640px) {
+  .sznly-wedding-book-scene.is-skipped .sznly-wedding-book { transform: rotateX(1deg) rotateY(0deg) translateX(17%); }
+}
