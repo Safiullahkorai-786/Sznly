@@ -67,8 +67,13 @@ create table public.invitation_events (
   coordinates jsonb check (
     coordinates is null or (
       jsonb_typeof(coordinates) = 'object'
-      and jsonb_typeof(coordinates -> 'lat') = 'number'
-      and jsonb_typeof(coordinates -> 'lng') = 'number'
+      and case
+        when jsonb_typeof(coordinates -> 'lat') = 'number'
+          and jsonb_typeof(coordinates -> 'lng') = 'number'
+        then (coordinates ->> 'lat')::numeric between -90 and 90
+          and (coordinates ->> 'lng')::numeric between -180 and 180
+        else false
+      end
     )
   ),
   dress_code text check (dress_code is null or char_length(dress_code) <= 80),
@@ -90,6 +95,11 @@ create table public.invitation_media (
   created_at timestamptz not null default now(),
   constraint invitation_media_path_scope_check
     check (storage_path like invitation_id::text || '/%'),
+  constraint invitation_media_mime_type_check check (
+    (media_type = 'photo' and mime_type in ('image/jpeg', 'image/png', 'image/webp'))
+    or (media_type = 'music' and mime_type in ('audio/mpeg', 'audio/mp4'))
+    or (media_type = 'video' and mime_type = 'video/mp4')
+  ),
   constraint invitation_media_order_unique unique (invitation_id, sort_order)
 );
 
@@ -143,13 +153,16 @@ create table public.reward_ledger (
   referral_id uuid not null unique,
   reward_type text not null check (reward_type in ('premium_design_unlock')),
   design_id text check (design_id is null or char_length(design_id) <= 80),
-  invitation_id uuid references public.invitations(id) on delete set null,
+  invitation_id uuid,
   status text not null default 'available' check (status in ('available', 'redeemed', 'expired')),
   created_at timestamptz not null default now(),
   redeemed_at timestamptz,
   constraint reward_ledger_referrer_fk
     foreign key (referral_id, user_id)
     references public.referrals(id, referrer_id) on delete cascade,
+  constraint reward_ledger_invitation_owner_fk
+    foreign key (invitation_id, user_id)
+    references public.invitations(id, owner_id) on delete set null (invitation_id),
   constraint reward_redemption_consistency_check
     check ((status = 'redeemed') = (redeemed_at is not null))
 );
@@ -157,7 +170,7 @@ create table public.reward_ledger (
 create table public.entitlements (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  invitation_id uuid references public.invitations(id) on delete cascade,
+  invitation_id uuid,
   entitlement_type text not null
     check (entitlement_type in ('free_trial', 'premium', 'design_unlock')),
   source text not null check (source in ('signup', 'referral', 'upgrade', 'purchase', 'admin')),
@@ -166,7 +179,10 @@ create table public.entitlements (
   ends_at timestamptz,
   status text not null default 'active' check (status in ('active', 'expired', 'cancelled')),
   created_at timestamptz not null default now(),
-  constraint entitlement_window_check check (ends_at is null or ends_at > starts_at)
+  constraint entitlement_window_check check (ends_at is null or ends_at > starts_at),
+  constraint entitlement_invitation_owner_fk
+    foreign key (invitation_id, user_id)
+    references public.invitations(id, owner_id) on delete cascade
 );
 
 create index occasions_owner_created_idx on public.occasions(owner_id, created_at desc);
@@ -215,20 +231,27 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  if new.status = 'published' then
-    if tg_op = 'INSERT' or old.published_at is null then
+  if tg_op = 'INSERT' then
+    if new.status = 'published' then
       new.published_at := pg_catalog.now();
       new.expires_at := new.published_at + interval '30 days';
     else
-      -- Editing, archiving, and re-publishing never restart the free 30-day clock.
-      new.published_at := old.published_at;
-      new.expires_at := old.expires_at;
+      -- Drafts and archived rows cannot pre-seed a future publication clock.
+      new.published_at := null;
+      new.expires_at := null;
     end if;
-  elsif tg_op = 'UPDATE' then
-    -- Preserve the original publication timestamps while the invitation is archived.
+    return new;
+  end if;
+
+  if new.status = 'published' and old.published_at is null then
+    new.published_at := pg_catalog.now();
+    new.expires_at := new.published_at + interval '30 days';
+  else
+    -- Edits, archives, and re-publication preserve the first publication window.
     new.published_at := old.published_at;
     new.expires_at := old.expires_at;
   end if;
+
   return new;
 end;
 $$;

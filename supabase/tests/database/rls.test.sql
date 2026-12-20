@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(18);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -78,6 +78,45 @@ select ok(
   'editing a published invitation does not reset its expiry'
 );
 
+select set_config(
+  'test.original_published_at',
+  (select published_at::text from public.invitations
+   where id = '40000000-0000-4000-8000-000000000004'),
+  true
+);
+
+update public.invitations set status = 'archived'
+where id = '40000000-0000-4000-8000-000000000004';
+update public.invitations set status = 'published'
+where id = '40000000-0000-4000-8000-000000000004';
+
+select is(
+  (select published_at::text from public.invitations
+   where id = '40000000-0000-4000-8000-000000000004'),
+  current_setting('test.original_published_at'),
+  'archiving and re-publishing preserves the first publication timestamp'
+);
+
+insert into public.invitations (
+  id, owner_id, occasion_id, theme, title, slug, status, published_at, expires_at
+) values (
+  '60000000-0000-4000-8000-000000000006',
+  '10000000-0000-4000-8000-000000000001',
+  '30000000-0000-4000-8000-000000000003',
+  'minimal-editorial',
+  'Draft with forged publication dates',
+  'forged-draft-clock',
+  'draft',
+  '2000-01-01T00:00:00Z',
+  '2099-01-01T00:00:00Z'
+);
+
+select ok(
+  (select published_at is null and expires_at is null
+   from public.invitations where id = '60000000-0000-4000-8000-000000000006'),
+  'draft creation cannot pre-seed publication timestamps'
+);
+
 set local request.jwt.claim.sub = '20000000-0000-4000-8000-000000000002';
 
 select is(
@@ -121,6 +160,16 @@ select ok(
 select ok(
   not (select has_table_privilege('anon', 'public.invitations', 'SELECT')),
   'anonymous users have no direct SELECT grant on invitations'
+);
+
+select ok(
+  not (select has_table_privilege('anon', 'public.invitation_events', 'SELECT')),
+  'anonymous users have no direct SELECT grant on invitation events'
+);
+
+select ok(
+  not (select has_table_privilege('anon', 'public.invitation_media', 'SELECT')),
+  'anonymous users have no direct SELECT grant on invitation media'
 );
 
 select ok(

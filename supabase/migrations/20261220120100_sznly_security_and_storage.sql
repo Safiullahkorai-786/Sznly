@@ -134,8 +134,16 @@ select
   o.title as occasion_title,
   o.occasion_type,
   jsonb_strip_nulls(jsonb_build_object(
-    'partner_name', i.validated_content -> 'partner_name',
-    'dress_code', i.validated_content -> 'dress_code',
+    'partner_name', case
+      when jsonb_typeof(i.validated_content -> 'partner_name') = 'string'
+      then to_jsonb(left(i.validated_content ->> 'partner_name', 120))
+      else null
+    end,
+    'dress_code', case
+      when jsonb_typeof(i.validated_content -> 'dress_code') = 'string'
+      then to_jsonb(left(i.validated_content ->> 'dress_code', 80))
+      else null
+    end,
     'rsvp_enabled', case
       when i.validated_content ->> 'rsvp_enabled' = 'true' then true
       else false
