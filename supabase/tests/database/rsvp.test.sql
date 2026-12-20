@@ -1,6 +1,6 @@
 begin;
 
-select plan(5);
+select plan(6);
 
 select has_function(
   'public',
@@ -27,6 +27,11 @@ select ok(
 select ok(
   (select prosecdef from pg_proc where oid = 'public.submit_invitation_rsvp(text,text,boolean,integer,text)'::regprocedure),
   'RSVP function uses a controlled definer context'
+);
+
+select ok(
+  pg_catalog.pg_get_viewdef('public.published_invitation_pages'::regclass) like '%welcome_message%',
+  'Guest-safe invitation view includes the bounded welcome message'
 );
 
 select * from finish();
