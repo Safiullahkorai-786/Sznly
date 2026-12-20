@@ -103,7 +103,8 @@ const explainError = (error: unknown) => {
 };
 
 export default function SznlyStudioPage() {
-  const [view, setView] = useState<"create" | "dashboard">("create");
+  const [view, setView] = useState<"home" | "create" | "dashboard">("home");
+  const [homeBookOpen, setHomeBookOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState("");
@@ -201,6 +202,8 @@ export default function SznlyStudioPage() {
         setUserEmail(user.email ?? "");
         const params = new URLSearchParams(window.location.search);
         if (params.get("view") === "dashboard") setView("dashboard");
+        else if (params.get("view") === "create") setView("create");
+        else setView("home");
         await refreshInvitations(user.id);
         const editId = params.get("invitationId");
         if (editId) await loadInvitation(editId, user.id);
@@ -376,7 +379,7 @@ export default function SznlyStudioPage() {
           <span>sznly<span className="studio-brand-dot">.</span></span>
         </Link>
         <nav className="studio-main-nav" aria-label="Studio navigation">
-          <Link href="/">Home</Link>
+          <button type="button" className={view === "home" ? "is-current" : ""} onClick={() => { setView("home"); setError(""); }}>Home</button>
           <button type="button" className={view === "dashboard" ? "is-current" : ""} onClick={() => { setView("dashboard"); setError(""); }}>My invitations</button>
           <button type="button" className={view === "create" ? "is-current" : ""} onClick={startNew}>Create</button>
         </nav>
