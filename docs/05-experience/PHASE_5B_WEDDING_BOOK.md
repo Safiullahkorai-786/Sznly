@@ -7,6 +7,9 @@
 4. When a first event date exists, a save-the-date panel appears with a gold tassel. Pulling down on the tassel or activating it by tap/keyboard reveals the date.
 5. The guest can hide the date or replay the book opening. Event details, optional media and RSVP remain in the page below.
 
+## Review preview
+- `/preview/wedding-book` is a public, no-index demonstration route with clearly labeled sample names and date. It does not read or write Supabase data, so the interaction can be reviewed before production invitation records are available.
+
 ## Data contract
 - Uses the published invitation's existing `title` and optional `content.partner_name`.
 - Uses the first published event's `starts_at`, `iana_timezone` and `title` for the date panel.
