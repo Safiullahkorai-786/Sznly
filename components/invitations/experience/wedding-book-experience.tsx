@@ -46,16 +46,17 @@ export function WeddingBookExperience({
   const [isOpen, setIsOpen] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
   const revealRef = useRef<HTMLDivElement>(null);
+  const hasOpenedRef = useRef(false);
   const coverRef = useRef<HTMLButtonElement>(null);
   const dateText = eventDate ? formatWeddingDate(eventDate, timeZone) : null;
   const secondName = partnerName?.trim();
 
-  const openBook = useCallback(() => setIsOpen(true), []);
+  const openBook = useCallback(() => { hasOpenedRef.current = true; setIsOpen(true); }, []);
   const revealDate = useCallback(() => setDateRevealed(true), []);
 
   useEffect(() => {
     if (!isOpen) {
-      coverRef.current?.focus({ preventScroll: true });
+      if (hasOpenedRef.current) coverRef.current?.focus({ preventScroll: true });
       return;
     }
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
