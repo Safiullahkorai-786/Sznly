@@ -14,9 +14,12 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [referralCode, setReferralCode] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const incomingReferral = params.get("ref") || "";
+    if (/^[A-Za-z0-9]{6,20}$/.test(incomingReferral)) setReferralCode(incomingReferral.toUpperCase());
     if (params.get("reason") === "auth-not-configured") {
       setError("Sign-in is not configured on this deployment yet. Add the Supabase URL and publishable key to the hosting environment.");
     } else if (params.get("error")) {
@@ -56,12 +59,13 @@ export default function LoginPage() {
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/auth/callback${referralCode ? `?ref=${encodeURIComponent(referralCode)}` : ""}`,
         },
       });
       if (signUpError) throw signUpError;
 
       if (data.session) {
+        if (referralCode) await supabase.rpc("claim_referral_code", { p_code: referralCode });
         router.replace("/dashboard");
         router.refresh();
       } else {
@@ -80,7 +84,7 @@ export default function LoginPage() {
     try {
       const { error: oauthError } = await getSupabaseBrowserClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: { redirectTo: `${window.location.origin}/auth/callback${referralCode ? `?ref=${encodeURIComponent(referralCode)}` : ""}` },
       });
       if (oauthError) throw oauthError;
     } catch (cause) {
@@ -99,6 +103,7 @@ export default function LoginPage() {
         <p className="mt-2 text-sm text-taupe">
           {mode === "signin" ? "Sign in to manage your invitations." : "Start creating memorable invitations."}
         </p>
+        {referralCode && <p className="mt-3 rounded-lg bg-[#f5eee8] p-3 text-sm text-plum">Referral code <strong>{referralCode}</strong> will be applied after account verification.</p>}
 
         {error && <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {message && <p role="status" className="mt-5 rounded-lg bg-green-50 p-3 text-sm text-green-800">{message}</p>}
