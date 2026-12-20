@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 type ParticleKind = "petals" | "snow" | "confetti" | "sparkles";
-type ParticleLayerProps = {
+export type ParticleLayerProps = {
   kind?: ParticleKind;
   density?: "light" | "medium" | "rich";
   className?: string;
