@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-type ScrollRevealProps = { children: ReactNode; className?: string; delay?: number; once?: boolean; as?: "div" | "section" | "article" };
+export type ScrollRevealProps = { children: ReactNode; className?: string; delay?: number; once?: boolean; as?: "div" | "section" | "article" };
 /** Progressive scroll reveal; content is visible until the observer is successfully installed. */
 export function ScrollReveal({ children, className = "", delay = 0, once = true, as = "div" }: ScrollRevealProps) {
   const ref = useRef<HTMLElement>(null);
