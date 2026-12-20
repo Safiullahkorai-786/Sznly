@@ -54,6 +54,23 @@ jobs:
             exit 1
           fi
           grep -q "Make every moment an occasion" /tmp/sznly-homepage.html
+      - name: Smoke-test the deployed Workers hostname
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          worker_url="https://sznly.safiullahkorai600.workers.dev/"
+          for attempt in $(seq 1 90); do
+            if curl --connect-timeout 5 --max-time 10 --fail --silent "$worker_url" -o /tmp/sznly-deployed.html; then
+              if grep -q "Make every moment an occasion" /tmp/sznly-deployed.html; then
+                echo "Deployed Worker homepage responded successfully."
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+          echo "The deployed Worker did not return the expected homepage."
+          cat /tmp/sznly-deployed.html 2>/dev/null || true
+          exit 1
       - name: Commit generated Cloudflare configuration
         if: success() && github.event_name == 'push'
         shell: bash
