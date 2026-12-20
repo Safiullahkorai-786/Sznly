@@ -11,7 +11,7 @@
 - `/preview/wedding-book` is a public, no-index demonstration route with clearly labeled sample names and date. It does not read or write Supabase data, so the interaction can be reviewed before production invitation records are available.
 
 ## Data contract
-- Uses the published invitation's existing `title` and optional `content.partner_name`.
+- Uses the published invitation's existing `title` as the small invitation heading and optional `content.partner_name` as the prominent couple/celebrant names. If partner names are not supplied, the title is used as the main heading.
 - Uses the first published event's `starts_at`, `iana_timezone` and `title` for the date panel.
 - The date panel is omitted when the invitation has no valid first event date. No date is fabricated.
 - Existing event schedule, media and RSVP records remain the source of truth; no schema or migration change is needed.
