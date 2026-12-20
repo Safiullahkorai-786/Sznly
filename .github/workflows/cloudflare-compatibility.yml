@@ -7,15 +7,17 @@ on:
     branches: [feat/phase-5-safepay-subscriptions]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   vinext-compatibility:
-    name: Check Next.js compatibility with Cloudflare vinext
+    name: Check and build Sznly on Cloudflare Workers
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -25,7 +27,36 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Check vinext compatibility
         run: npx --yes vinext check
-      - name: Type-check existing Next.js application
+      - name: Initialize the Cloudflare Workers adapter
+        run: npx --yes vinext init --platform=cloudflare --name=sznly --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Reconcile generated dependencies and lockfile
+        run: npm install --no-audit --no-fund
+      - name: Type-check migrated application
         run: npm run typecheck
-      - name: Verify existing Next.js production build
-        run: npm run build
+      - name: Build Cloudflare Worker
+        run: npm run build:vinext
+      - name: Smoke-test built Worker locally
+        shell: bash
+        run: |
+          npm run start:vinext -- --port 8787 > /tmp/sznly-worker.log 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error http://127.0.0.1:8787/ -o /tmp/sznly-homepage.html; then
+              break
+            fi
+            sleep 2
+          done
+          test -s /tmp/sznly-homepage.html
+          grep -q "Make every moment an occasion" /tmp/sznly-homepage.html
+      - name: Commit generated Cloudflare configuration
+        if: success() && github.event_name == 'push'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "build: add validated Cloudflare vinext configuration"
+            git push origin HEAD:feat/phase-5-cloudflare-workers
+          fi
