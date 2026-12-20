@@ -25,6 +25,8 @@ Create the reusable interaction foundation for Sznly's mobile-first invitation m
 - No database schema, migrations, storage buckets, auth, expiry, billing, or Cloudflare routing changes.
 
 ## Validation checklist
+
+The Phase 5A pull request is wired to run application type-check/build and Cloudflare compatibility checks. Completion requires green checks on the latest head commit, not an earlier commit.
 - TypeScript strict typecheck.
 - Production build and Cloudflare compatibility build.
 - Manual mobile touch, desktop mouse, keyboard and reduced-motion checks.
