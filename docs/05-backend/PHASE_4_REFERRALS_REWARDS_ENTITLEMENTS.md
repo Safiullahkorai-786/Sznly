@@ -31,3 +31,8 @@
 - No payment checkout, webhook, cancellation portal, invoice/tax handling, coupon stack, or production pricing.
 - No email notifications or CAPTCHA beyond the existing RSVP controls.
 - Referral reward qualification currently uses first invitation publication as the meaningful activation event.
+
+## Validation status
+- TypeScript and production build are checked by the application CI job.
+- A clean local Supabase reset and pgTAP suite validate migrations and security boundaries.
+- This phase is not production-ready until CI is green and payment configuration has been reviewed.
