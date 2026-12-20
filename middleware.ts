@@ -2,6 +2,12 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  // Public, read-only creator-studio demo for reviewing the UI without an account.
+  // The page skips all Supabase reads/writes when this exact demo flag is present.
+  if (request.nextUrl.pathname === "/create/studio" && request.nextUrl.searchParams.get("demo") === "1") {
+    return NextResponse.next();
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
