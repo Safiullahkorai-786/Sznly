@@ -240,8 +240,14 @@ as $$
 declare
   v_referral public.referrals%rowtype;
 begin
-  if new.status = 'published' and (tg_op = 'INSERT' or old.status is distinct from 'published') then
-    select * into v_referral
+  if new.status <> 'published' then
+    return new;
+  end if;
+  if tg_op = 'UPDATE' and old.status = 'published' then
+    return new;
+  end if;
+
+  select * into v_referral
     from public.referrals
     where referred_user_id = new.owner_id and status = 'pending'
     for update;
@@ -292,8 +298,14 @@ declare
   v_has_premium boolean;
   v_active_count integer;
 begin
-  if new.status = 'published' and (tg_op = 'INSERT' or old.status is distinct from 'published') then
-    select
+  if new.status <> 'published' then
+    return new;
+  end if;
+  if tg_op = 'UPDATE' and old.status = 'published' then
+    return new;
+  end if;
+
+  select
       exists (
         select 1 from public.subscriptions s
         where s.user_id = new.owner_id
