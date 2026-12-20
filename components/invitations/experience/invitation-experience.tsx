@@ -28,12 +28,12 @@ const occasionCopy: Record<string, { kicker: string; tap: string; title: string;
   graduation: { kicker: "The next chapter begins", tap: "Toss the cap", title: "Celebrate this achievement", note: "Proud of everything achieved" },
 };
 const themeTokens: Record<string, { primary: string; accent: string; background: string; foreground: string; cover: string; coverInk: string }> = {
-  "rosewater-romance": { primary: "#8e4b63", accent: "#c49a75", background: "#f7e9eb", foreground: "#593c4c", cover: "linear-gradient(145deg,#9b5b70,#4a263e)", coverInk: "#f9e8df" },
-  "royal-burgundy": { primary: "#6d2039", accent: "#d4b478", background: "#f0e4d7", foreground: "#432536", cover: "linear-gradient(145deg,#76223e,#261722)", coverInk: "#f5e4c4" },
-  "emerald-garden": { primary: "#28604c", accent: "#cbb98a", background: "#e8efe7", foreground: "#254537", cover: "linear-gradient(145deg,#28604c,#17392f)", coverInk: "#f0ead7" },
-  "midnight-celestial": { primary: "#a8a9d5", accent: "#c9c6e5", background: "#252d52", foreground: "#f4ecf2", cover: "linear-gradient(145deg,#45477d,#171a36)", coverInk: "#f6efff" },
-  "mehndi-glow": { primary: "#a74b2b", accent: "#e0b64a", background: "#f7e7c2", foreground: "#593a24", cover: "linear-gradient(145deg,#a74b2b,#572b24)", coverInk: "#f9e7b3" },
-  "minimal-editorial": { primary: "#62545d", accent: "#c7a88c", background: "#f1eee8", foreground: "#343036", cover: "linear-gradient(145deg,#39333b,#17151a)", coverInk: "#f5eee5" },
+  "rosewater-romance": { primary: "#B98298", accent: "#D9BCA7", background: "#F7F2EC", foreground: "#211827", cover: "linear-gradient(145deg,#B98298,#63384F)", coverInk: "#FFF9F3" },
+  "royal-burgundy": { primary: "#8B5A2B", accent: "#D4AF37", background: "#F7F2EC", foreground: "#211827", cover: "linear-gradient(145deg,#70223D,#241521)", coverInk: "#F8EACB" },
+  "emerald-garden": { primary: "#2E7D32", accent: "#A5D6A7", background: "#F7F2EC", foreground: "#211827", cover: "linear-gradient(145deg,#2E7D32,#153B2B)", coverInk: "#F4F0DE" },
+  "midnight-celestial": { primary: "#1B3A5C", accent: "#C8A9C8", background: "#F7F2EC", foreground: "#211827", cover: "linear-gradient(145deg,#254B73,#111C36)", coverInk: "#F1EAF7" },
+  "mehndi-glow": { primary: "#D94A1E", accent: "#FFB74D", background: "#FFF8F0", foreground: "#211827", cover: "linear-gradient(145deg,#D94A1E,#702B20)", coverInk: "#FFF0C5" },
+  "minimal-editorial": { primary: "#29252B", accent: "#8B817D", background: "#F7F2EC", foreground: "#211827", cover: "linear-gradient(145deg,#39333B,#17151A)", coverInk: "#F5EEE5" },
 };
 function fmt(value: string, zone?: string | null, options?: Intl.DateTimeFormatOptions) {
   const date = new Date(value); if (Number.isNaN(date.getTime())) return "";
