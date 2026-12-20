@@ -38,16 +38,21 @@ jobs:
       - name: Smoke-test built Worker locally
         shell: bash
         run: |
-          npm run start:vinext -- --port 8787 > /tmp/sznly-worker.log 2>&1 &
+          node -e "console.log(require('./package.json').scripts)"
+          cat cloudflare.config.ts
+          npm run start:vinext -- --host 0.0.0.0 --port 8787 > /tmp/sznly-worker.log 2>&1 &
           worker_pid=$!
           trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 20); do
-            if curl --connect-timeout 2 --max-time 3 --fail --silent --show-error http://127.0.0.1:8787/ -o /tmp/sznly-homepage.html; then
+            if curl --connect-timeout 2 --max-time 3 --fail --silent http://127.0.0.1:8787/ -o /tmp/sznly-homepage.html; then
               break
             fi
             sleep 1
           done
-          test -s /tmp/sznly-homepage.html
+          if [ ! -s /tmp/sznly-homepage.html ]; then
+            cat /tmp/sznly-worker.log
+            exit 1
+          fi
           grep -q "Make every moment an occasion" /tmp/sznly-homepage.html
       - name: Commit generated Cloudflare configuration
         if: success() && github.event_name == 'push'
