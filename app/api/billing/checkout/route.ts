@@ -97,6 +97,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: {
         "X-SFPY-MERCHANT-SECRET": secret,
+        "content-type": "application/json",
         accept: "application/json",
       },
       body: "{}",
