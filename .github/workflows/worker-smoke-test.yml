@@ -49,7 +49,7 @@ jobs:
 
             create_status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --dump-header /tmp/sznly-create.headers --output /dev/null --write-out "%{http_code}" "$url/create")
             echo "Protected /create HTTP status: $create_status"
-            if ! grep -Eiq '^location: https?://[^[:space:]]*/login' /tmp/sznly-create.headers; then
+            if ! grep -Eiq '^location: (https?://[^[:space:]]+)?/login' /tmp/sznly-create.headers; then
               echo "Protected /create did not redirect to login. Response headers:"
               cat /tmp/sznly-create.headers
               exit 1
