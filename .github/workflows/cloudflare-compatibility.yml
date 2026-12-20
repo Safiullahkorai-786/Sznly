@@ -65,7 +65,7 @@ jobs:
             passed=false
             for attempt in $(seq 1 30); do
               if curl --connect-timeout 5 --max-time 10 --fail --silent "$worker_url" -o /tmp/sznly-deployed.html; then
-                if grep -q "Make every moment an occasion" /tmp/sznly-deployed.html; then
+                if grep -q "Some moments deserve more than an envelope." /tmp/sznly-deployed.html; then
                   passed=true
                   break
                 fi
