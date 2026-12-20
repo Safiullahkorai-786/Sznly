@@ -28,7 +28,9 @@ The remote Sznly Supabase project was verified to have no public tables and no a
 
 ## Publication expiry
 
-The database assigns the first publication timestamp and a 30-day expiry window. Later edits, archiving, and re-publishing preserve the original publication clock. The invitation slug remains reserved after expiry. Paid upgrades/reactivation and entitlement evaluation are future server-side work.
+The database assigns the first publication timestamp and a 30-day expiry window. Draft inserts cannot pre-seed publication timestamps. Later edits, archiving, and re-publishing preserve the original publication clock. The invitation slug remains reserved after expiry. Paid upgrades/reactivation and entitlement evaluation are future server-side work.
+
+Event coordinates are constrained to valid latitude/longitude ranges. Media metadata enforces the supported MIME types and invitation-scoped storage paths. Reward and entitlement invitation references are constrained to the same user who owns the invitation.
 
 ## Local setup
 
