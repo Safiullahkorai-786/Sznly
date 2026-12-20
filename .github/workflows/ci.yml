@@ -5,38 +5,22 @@ on:
     branches: [chore/cloudflare-readiness]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the PR branch
+      - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref }}
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Install dependencies and generate lockfile
-        run: npm install --no-audit --no-fund
-
-      - name: Commit generated lockfile when needed
-        run: |
-          if [ -n "$(git status --porcelain package-lock.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "chore: generate npm lockfile"
-            git push origin "HEAD:$GITHUB_HEAD_REF"
-          fi
-
-      - name: Verify clean lockfile installation
+      - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Type-check
