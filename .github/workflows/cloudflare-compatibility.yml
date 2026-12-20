@@ -1,0 +1,31 @@
+name: Cloudflare compatibility
+
+on:
+  push:
+    branches: [feat/phase-5-cloudflare-workers]
+  pull_request:
+    branches: [feat/phase-5-safepay-subscriptions]
+
+permissions:
+  contents: read
+
+jobs:
+  vinext-compatibility:
+    name: Check Next.js compatibility with Cloudflare vinext
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check vinext compatibility
+        run: npx --yes vinext check
+      - name: Type-check existing Next.js application
+        run: npm run typecheck
+      - name: Verify existing Next.js production build
+        run: npm run build
