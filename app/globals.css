@@ -256,7 +256,7 @@ button, input, select, textarea { font: inherit; }
     radial-gradient(ellipse at 50% 95%, rgba(205, 166, 108, .13), transparent 43%),
     #211827;
 }
-.sznly-wedding-opening > .sznly-particle-layer { z-index: -1; }
+.sznly-wedding-opening > .sznly-particle-layer { z-index: 0; }
 .sznly-wedding-book-scene {
   position: relative;
   z-index: 1;
