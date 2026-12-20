@@ -12,5 +12,3 @@ create policy "invitation_media_objects_guest_published_select"
         and i.expires_at > statement_timestamp()
     )
   );
-comment on policy "invitation_media_objects_guest_published_select" on storage.objects is
-  'Permits signed URL creation only for media attached to active published invitations; bucket remains private.';
