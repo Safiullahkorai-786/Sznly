@@ -14,6 +14,7 @@ export function LeafletMap({ coordinates, address }: LeafletMapProps) {
   useEffect(() => {
     if (!coordinates || !containerRef.current) return;
 
+    const mapCoordinates = coordinates;
     let active = true;
     let map: import("leaflet").Map | undefined;
 
@@ -25,7 +26,7 @@ export function LeafletMap({ coordinates, address }: LeafletMapProps) {
 
       const L = leafletModule.default;
       map = L.map(containerRef.current).setView(
-        [coordinates.lat, coordinates.lng],
+        [mapCoordinates.lat, mapCoordinates.lng],
         15
       );
 
@@ -33,7 +34,7 @@ export function LeafletMap({ coordinates, address }: LeafletMapProps) {
         attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors',
       }).addTo(map);
 
-      L.marker([coordinates.lat, coordinates.lng])
+      L.marker([mapCoordinates.lat, mapCoordinates.lng])
         .addTo(map)
         .bindPopup(address || "Venue location");
     }
