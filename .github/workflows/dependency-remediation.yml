@@ -1,0 +1,85 @@
+name: Remediate Cloudflare deployment dependencies
+
+on:
+  push:
+    branches: [feat/phase-5-cloudflare-workers]
+
+permissions:
+  contents: write
+
+jobs:
+  patch-and-verify:
+    name: Patch React and transitive advisories
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Upgrade React runtime to patched release
+        run: npm install --save-exact react@19.3.1 react-dom@19.3.1 --no-audit --no-fund
+      - name: Pin patched transitive dependencies
+        run: npm pkg set 'overrides.postcss=8.5.23' 'overrides.fflate=0.7.5'
+      - name: Regenerate the lockfile
+        run: npm install --package-lock-only --no-audit --no-fund
+      - name: Verify clean locked installation
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Audit dependencies and block high or critical advisories
+        shell: bash
+        run: |
+          npm audit --json > /tmp/sznly-npm-audit.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('/tmp/sznly-npm-audit.json', 'utf8'));
+          const summary = report.metadata?.vulnerabilities ?? {};
+          console.log('Dependency audit summary:', JSON.stringify(summary, null, 2));
+          for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+            console.log(JSON.stringify({
+              package: name,
+              severity: item.severity,
+              direct: item.isDirect,
+              range: item.range,
+              fixAvailable: item.fixAvailable
+            }));
+          }
+          if ((summary.high ?? 0) > 0 || (summary.critical ?? 0) > 0) {
+            process.exit(1);
+          }
+          NODE
+      - name: Type-check the migrated app
+        run: npm run typecheck
+      - name: Build the Cloudflare Worker
+        run: npm run build:vinext
+      - name: Smoke-test the local Worker runtime
+        shell: bash
+        run: |
+          npm run start:vinext -- --host 0.0.0.0 --port 8787 > /tmp/sznly-worker.log 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --connect-timeout 2 --max-time 3 --fail --silent http://127.0.0.1:8787/ -o /tmp/sznly-homepage.html; then
+              break
+            fi
+            sleep 1
+          done
+          if [ ! -s /tmp/sznly-homepage.html ]; then
+            cat /tmp/sznly-worker.log
+            exit 1
+          fi
+          grep -q "Make every moment an occasion" /tmp/sznly-homepage.html
+      - name: Commit the verified dependency patch
+        if: success()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "security: patch React and transitive dependencies for Workers"
+            git push origin HEAD:feat/phase-5-cloudflare-workers
+          fi
