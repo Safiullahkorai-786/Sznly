@@ -128,7 +128,7 @@ export default function Homepage() {
                 <p className="relative mt-9 font-serif text-2xl italic text-[#75464d] sm:text-3xl">Joyfully invite you to celebrate</p>
                 <h2 className="relative mt-5 font-serif text-5xl leading-none tracking-[-0.05em] text-[#542f3b] sm:text-6xl">Ayesha <span className="text-[#a66d70]">&</span> Hamza</h2>
                 <div className="relative mx-auto my-8 h-px w-20 bg-[#a46d68]/50" />
-                <p className="relative text-xs font-semibold uppercase tracking-[0.22em] text-[#75464d]">Saturday · 18 April 2027</p>
+                <p className="relative text-xs font-semibold uppercase tracking-[0.22em] text-[#75464d]">Sunday · 18 April 2027</p>
                 <p className="relative mt-2 text-sm text-[#805e60]">The Garden Pavilion · Lahore</p>
                 <div className="relative mx-auto mt-9 inline-flex items-center gap-2 rounded-full border border-[#a46d68]/40 bg-white/35 px-5 py-2 text-xs font-semibold text-[#75464d]">
                   <CalendarDays size={13} aria-hidden="true" /> View celebration details
