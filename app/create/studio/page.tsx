@@ -361,7 +361,7 @@ export default function SznlyStudioPage() {
     finally { setLoading(false); }
   };
 
-  const previewDate = firstEvent?.startsAt ? humanDate(utcValue(firstEvent.startsAt, firstEvent.timeZone), firstEvent.timeZone) : "";
+  const previewDate = (() => { if (!firstEvent?.startsAt) return ""; try { return humanDate(utcValue(firstEvent.startsAt, firstEvent.timeZone), firstEvent.timeZone); } catch { return "Check the date and time zone"; } })();
   const CoverIcon = selectedOccasion.Icon;
 
   if (loading) {
