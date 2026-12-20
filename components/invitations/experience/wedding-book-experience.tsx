@@ -48,11 +48,16 @@ export function WeddingBookExperience({
   const revealRef = useRef<HTMLDivElement>(null);
   const hasOpenedRef = useRef(false);
   const coverRef = useRef<HTMLButtonElement>(null);
+  const dateActionRef = useRef<HTMLButtonElement>(null);
   const dateText = eventDate ? formatWeddingDate(eventDate, timeZone) : null;
   const displayNames = partnerName?.trim() || title;
 
   const openBook = useCallback(() => { hasOpenedRef.current = true; setIsOpen(true); }, []);
   const revealDate = useCallback(() => setDateRevealed(true), []);
+
+  useEffect(() => {
+    if (isOpen) dateActionRef.current?.focus({ preventScroll: true });
+  }, [dateRevealed]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -141,6 +146,7 @@ export function WeddingBookExperience({
                   onSwipe={(direction) => { if (direction === "down") revealDate(); }}
                 >
                   <button
+                    ref={dateActionRef}
                     type="button"
                     className="sznly-wedding-tassel"
                     onClick={revealDate}
@@ -155,7 +161,7 @@ export function WeddingBookExperience({
               </div>
             )}
             {dateRevealed && (
-              <button type="button" className="sznly-wedding-date-replay" onClick={() => setDateRevealed(false)}>
+              <button ref={dateActionRef} type="button" className="sznly-wedding-date-replay" onClick={() => setDateRevealed(false)}>
                 Hide date
               </button>
             )}
