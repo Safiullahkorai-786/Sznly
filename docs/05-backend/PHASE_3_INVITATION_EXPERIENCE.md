@@ -2,24 +2,30 @@
 
 ## Scope
 
-Phase 3 turns the Phase 2 invitation records into a usable first guest-facing experience.
+Phase 3 implements the first complete authoring-to-guest invitation loop on top of the Phase 2 Supabase foundation.
 
-### Authoring
+### Authoring and event schedule
 
 The editor stores:
-- Invitation title, couple/celebrant names, and welcome message in `invitations.validated_content`.
-- One primary event in `invitation_events`, including its UTC instant, IANA time zone, venue, address, dress code, and guest note.
-- The selected theme ID remains on the invitation and is resolved against the built theme manifests at render time.
+- Invitation title, couple/celebrant names, welcome message, and RSVP setting in `invitations.validated_content`.
+- Multiple ordered functions in `invitation_events`, each with its own date/time, IANA time zone, venue, address, dress code, and guest note.
+- Event instants as UTC while preserving the host-selected IANA time zone for guest display.
 
-The browser converts the local date/time input to an ISO UTC instant before writing. The IANA time zone is stored separately so guests see the event in the host-selected zone.
+The editor supports adding and removing functions without requiring a schema change. It writes existing event IDs and new UUIDs under the invitation owner's RLS boundary.
+
+### Private media
+
+The editor supports JPG, PNG, WebP, MP4 video, and MP3/M4A audio up to 10 MB per file. Objects are stored in the private `invitation-media` bucket beneath the invitation UUID folder. The metadata table remains owner-only.
+
+Guests see media only through short-lived signed URLs generated from the allow-listed published invitation view. A private-schema SECURITY DEFINER predicate lets the Storage SELECT policy verify that an object belongs to an active published invitation without granting guests direct SELECT access to `invitation_media`. The bucket is not public.
 
 ### Public rendering
 
-The public `/invite/[slug]` route reads only `published_invitation_pages`. Theme colors and display typography come from the local theme manifest. It does not query private invitation, event, media, or RSVP tables directly.
+The public `/invite/[slug]` route reads only `published_invitation_pages`. Theme colors and display typography come from the local theme manifest. It displays every event in its stored order, and shows photo, video, and audio items only when signed URL creation succeeds.
 
-The map link is shown only when event coordinates are present. Private media remains unavailable to guests until a signed-URL delivery path is implemented.
+The invitation expiry remains database-managed by the Phase 2 publication trigger. Signed media URLs expire after one hour; a copied URL is therefore temporary, not permanent public access.
 
-### Guest RSVP
+### Guest RSVP and host management
 
 The guest form posts to `POST /api/invitations/:slug/rsvp`. The route validates payload shape and size, then calls `public.submit_invitation_rsvp`.
 
@@ -27,21 +33,20 @@ The database function:
 - Accepts only an active, published, unexpired invitation with RSVP enabled.
 - Trims and bounds guest name and message fields.
 - Restricts guest count to 1–20.
-- Serializes submissions for each invitation with a transaction advisory lock.
+- Serializes submissions per invitation with a transaction advisory lock.
 - Enforces a rolling cap of 100 submissions per invitation per 10 minutes.
-- Inserts the response without granting guests direct table INSERT privileges.
+- Inserts responses without granting guests direct table INSERT privileges.
+
+The host dashboard links to an invitation-specific RSVP page. Owners can review replies, filter/search, approve/reject/reset moderation status, view attendance totals, and export the filtered set to CSV. RLS continues to scope response reads and moderation updates to the invitation owner.
 
 The cap is a basic shared-invitation safeguard, not a complete abuse-prevention system. Before production launch, add CAPTCHA or another challenge and request-level abuse controls. Avoid collecting unnecessary guest personal data.
 
 ## Deliberate limitations
 
-- Only one primary event can currently be authored; the schema supports multiple ordered events.
-- Private guest media delivery, signed URLs, and gallery rendering are not included.
-- No email notifications, RSVP exports, guest list management, or host moderation UI yet.
-- The invitation expiry remains database-managed by the Phase 2 publication trigger.
+- CAPTCHA/per-IP abuse controls, email notifications, guest deduplication, and collaborator permissions are not included.
+- Media ordering/cropping and advanced theme-specific animation are not included.
+- The current editor supports a practical set of event fields; richer event types and maps/coordinate editing can be expanded later.
 
 ## Validation
 
-A follow-up migration adds the bounded welcome message to the guest-safe view without exposing the raw invitation JSON.
-
-The CI workflow runs TypeScript checks, a Next.js production build, a clean Supabase migration reset, and pgTAP tests. The RSVP test asserts function availability and privilege boundaries. No hosted Supabase project is modified by local CI.
+The CI workflow runs TypeScript checks, a Next.js production build, a clean Supabase migration reset, and pgTAP tests. The database tests assert the RSVP function's permission boundary and the private-media policy/helper boundary. Local CI does not modify the hosted Supabase project.
