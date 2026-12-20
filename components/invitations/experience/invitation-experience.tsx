@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type CSSProperties } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, Gift, MapPin, MoonStar, Music2, Plane, PartyPopper, BookHeart, Snowflake } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Flower2, Gift, GraduationCap, MapPin, MoonStar, Music2, Plane, PartyPopper, BookHeart, Snowflake } from "lucide-react";
 
 export type ExperienceEvent = {
   id: string; title: string; event_type?: string | null; starts_at: string;
@@ -24,6 +24,8 @@ const occasionCopy: Record<string, { kicker: string; tap: string; title: string;
   halloween: { kicker: "A night of mystery", tap: "Enter if you dare", title: "You're invited… if you dare", note: "A night of delightful mischief" },
   farewell: { kicker: "The next chapter awaits", tap: "Open your boarding pass", title: "Come share one more memory", note: "Until the next adventure" },
   celebration: { kicker: "Gather for something good", tap: "Let the celebration begin", title: "You are warmly invited", note: "Good people. Good moments." },
+  mehndi: { kicker: "A night of colour and music", tap: "Light the lantern", title: "Join us for the mehndi", note: "Henna, music and joy" },
+  graduation: { kicker: "The next chapter begins", tap: "Toss the cap", title: "Celebrate this achievement", note: "Proud of everything achieved" },
 };
 const themeTokens: Record<string, { primary: string; accent: string; background: string; foreground: string; cover: string; coverInk: string }> = {
   "rosewater-romance": { primary: "#8e4b63", accent: "#c49a75", background: "#f7e9eb", foreground: "#593c4c", cover: "linear-gradient(145deg,#9b5b70,#4a263e)", coverInk: "#f9e8df" },
@@ -90,7 +92,9 @@ export function InvitationExperience(props: Props) {
     occasion === "christmas" ? <Snowflake size={70} strokeWidth={1.1} /> :
     occasion === "halloween" ? <MoonStar size={70} strokeWidth={1.1} /> :
     occasion === "farewell" ? <Plane size={70} strokeWidth={1.1} /> :
-    occasion === "celebration" ? <PartyPopper size={70} strokeWidth={1.1} /> : <BookHeart size={70} strokeWidth={1.1} />;
+    occasion === "celebration" ? <PartyPopper size={70} strokeWidth={1.1} /> :
+    occasion === "mehndi" ? <Flower2 size={70} strokeWidth={1.1} /> :
+    occasion === "graduation" ? <GraduationCap size={70} strokeWidth={1.1} /> : <BookHeart size={70} strokeWidth={1.1} />;
   const style = {
     "--sx-primary": palette.primary, "--sx-accent": palette.accent,
     "--sx-background": palette.background, "--sx-foreground": palette.foreground,
@@ -131,7 +135,7 @@ export function InvitationExperience(props: Props) {
           </div>
           <div className="sx-scroll-rod" />
           <button type="button" className="sx-pull" onClick={() => { setDateRevealed(true); setPull(100); }} onPointerDown={pullStart} onPointerMove={pullMove} onPointerUp={pullEnd} onPointerCancel={() => { drag.current = null; setPull(0); }} aria-label={dateRevealed ? "Date revealed" : "Pull to reveal the date"} aria-valuenow={dateRevealed ? 100 : Math.round(pull)} disabled={dateRevealed}>
-            <span className="sx-pull-cord" /><span className="sx-pull-token">{occasion === "birthday" ? "🎈" : occasion === "christmas" ? "🔔" : occasion === "halloween" ? "🕷" : occasion === "farewell" ? "✈" : occasion === "celebration" ? "🎉" : "✿"}</span>
+            <span className="sx-pull-cord" /><span className="sx-pull-token">{occasion === "birthday" ? "🎈" : occasion === "christmas" ? "🔔" : occasion === "halloween" ? "🕷" : occasion === "farewell" ? "✈" : occasion === "celebration" ? "🎉" : occasion === "mehndi" ? "🪔" : occasion === "graduation" ? "🎓" : "✿"}</span>
           </button>
           <p className="sx-pull-hint">{dateRevealed ? dateText : "Pull the keepsake to reveal your date"}</p>
           {dateRevealed && <><p className="sx-date-full">{dateText} · {timeText}</p>{countdown && <div className="sx-countdown">{countdown.map(([value, label]) => <span key={label}><strong>{value}</strong><small>{label}</small></span>)}</div>}<a className="sx-outline-link" href={calendarLink(first, title)} target="_blank" rel="noreferrer"><CalendarDays size={15} /> Add to calendar</a></>}
