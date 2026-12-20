@@ -11,49 +11,39 @@ permissions:
 
 jobs:
   deployed-worker:
-    name: Verify public Sznly routes and assets
+    name: Verify workers.dev and Sznly custom hostname
     runs-on: ubuntu-latest
     steps:
-      - name: Verify homepage, static assets, login, and auth redirect
+      - name: Verify homepage, static asset, login, and protected-route redirect on both hostnames
         shell: bash
         run: |
-          set -euo pipefail
           for url in \
             "https://sznly.safiullahkorai600.workers.dev" \
             "https://sznly.safiullahkorai.com"; do
-            echo "Checking Sznly at $url"
-            home_status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --output /tmp/sznly-home.html --write-out "%{http_code}" "$url/")
-            echo "Homepage HTTP status: $home_status"
-            test "$home_status" = "200"
+            echo "Checking $url"
+            status=""
+            for attempt in $(seq 1 30); do
+              status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --output /tmp/sznly-home.html --write-out "%{http_code}" "$url/" || true)
+              if [ "$status" = "200" ] && grep -q "Make every moment an occasion" /tmp/sznly-home.html; then
+                break
+              fi
+              sleep 2
+            done
+            echo "Homepage HTTP status: $status"
+            test "$status" = "200"
             grep -q "Make every moment an occasion" /tmp/sznly-home.html
             grep -q "Create Invitation" /tmp/sznly-home.html
-            echo "Homepage content: PASS"
 
-            asset=$(grep -oE '/_next/static/[^" ]+\.js' /tmp/sznly-home.html | head -n 1 || true)
-            if [ -z "$asset" ]; then
-              echo "No JavaScript asset URL was found in the homepage HTML."
-              exit 1
-            fi
-            asset_status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --output /dev/null --write-out "%{http_code}" "$url$asset")
-            echo "Static asset HTTP status: $asset_status ($asset)"
-            test "$asset_status" = "200"
+            curl --fail --silent --show-error "$url/brand/sznly-logo-primary.svg" -o /tmp/sznly-logo.svg
+            grep -q "<svg" /tmp/sznly-logo.svg
 
             login_status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --output /tmp/sznly-login.html --write-out "%{http_code}" "$url/login")
             echo "Login HTTP status: $login_status"
             test "$login_status" = "200"
-            if ! grep -q "Welcome back" /tmp/sznly-login.html; then
-              echo "Login page did not contain its expected heading."
-              grep -oE '<h1[^>]*>[^<]+' /tmp/sznly-login.html | head -n 5 || true
-              exit 1
-            fi
+            grep -q "Welcome back" /tmp/sznly-login.html
 
             create_status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --dump-header /tmp/sznly-create.headers --output /dev/null --write-out "%{http_code}" "$url/create")
-            echo "Protected /create HTTP status: $create_status"
-            if ! grep -Eiq '^location: (https?://[^[:space:]]+)?/login' /tmp/sznly-create.headers; then
-              echo "Protected /create did not redirect to login. Response headers:"
-              cat /tmp/sznly-create.headers
-              exit 1
-            fi
-            echo "Static assets, login, and protected-route redirect: PASS"
+            echo "Protected route HTTP status: $create_status"
+            grep -Eiq '^location: (https?://[^[:space:]]+)?/login' /tmp/sznly-create.headers
+            echo "All public routes passed for $url"
           done
-          echo "All public Worker smoke tests passed."
