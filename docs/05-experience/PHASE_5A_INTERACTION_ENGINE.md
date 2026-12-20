@@ -32,5 +32,5 @@ The Phase 5A pull request is wired to run application type-check/build and Cloud
 - Manual mobile touch, desktop mouse, keyboard and reduced-motion checks.
 - Verify canvas animation pauses out of view and when the document is hidden, and cleans up observers, listeners and animation frames.
 - Verify horizontal gestures leave vertical page scrolling intact and dedicated vertical handles can track pull progress.
-- Verify book focus moves into the reveal after opening and returns to the cover after closing.
+- Verify book focus moves into the reveal after opening (immediately with reduced motion) and returns to the cover after closing.
 - Verify the public invitation route still uses its existing data query and RSVP form.
