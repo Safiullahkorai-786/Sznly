@@ -2,9 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, chore/cloudflare-readiness]
-  push:
-    branches: [main, chore/cloudflare-readiness]
+    branches: [chore/cloudflare-readiness]
 
 permissions:
   contents: read
@@ -19,13 +17,14 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Type-check
         run: npm run typecheck
 
-      - name: Build
+      - name: Production build
         run: npm run build

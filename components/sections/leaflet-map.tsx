@@ -1,32 +1,57 @@
-"use client"
+"use client";
 
-import L from "leaflet"
-import "leaflet/dist/leaflet.css"
+import { useEffect, useRef } from "react";
+import "leaflet/dist/leaflet.css";
 
-export const LeafletMap = ({
-  coordinates,
-  address,
-}: {
-  coordinates: { lat: number; lng: number } | null
-  address: string | null
-}) => {
+type LeafletMapProps = {
+  coordinates: { lat: number; lng: number } | null;
+  address: string | null;
+};
+
+export function LeafletMap({ coordinates, address }: LeafletMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!coordinates) return
+    if (!coordinates || !containerRef.current) return;
 
-    const map = L.map("map").setView([coordinates.lat, coordinates.lng], 15)
+    const mapCoordinates = coordinates;
+    let active = true;
+    let map: import("leaflet").Map | undefined;
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors',
-    }).addTo(map)
+    async function initializeMap() {
+      // Leaflet reads the browser window during module initialization.
+      // Load it only in the browser so Next.js can prerender importing routes.
+      const leafletModule = await import("leaflet");
+      if (!active || !containerRef.current) return;
 
-    L.marker([coordinates.lat, coordinates.lng])
-      .addTo(map)
-      .bindPopup(address || "Venue location")
-      .openPopup()
-  }, [coordinates])
+      const L = leafletModule.default;
+      map = L.map(containerRef.current).setView(
+        [mapCoordinates.lat, mapCoordinates.lng],
+        15
+      );
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors',
+      }).addTo(map);
+
+      L.marker([mapCoordinates.lat, mapCoordinates.lng])
+        .addTo(map)
+        .bindPopup(address || "Venue location");
+    }
+
+    void initializeMap();
+
+    return () => {
+      active = false;
+      map?.remove();
+    };
+  }, [coordinates, address]);
 
   return (
-    <div id="map" className="rounded-lg h-64 w-full border border-gray-200 overflow-hidden" />
-  )
+    <div
+      ref={containerRef}
+      className="h-64 w-full overflow-hidden rounded-lg border border-gray-200"
+      aria-label="Venue map"
+    />
+  );
 }

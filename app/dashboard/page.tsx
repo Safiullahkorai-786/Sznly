@@ -1,100 +1,77 @@
-import { Search } from "lucide-react"
-import { supabaseClient } from "@/lib/supabaseClient"
-import { Button } from "@/components/ui/button"
-import { useEffect, useState } from "react"
+"use client";
+
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
+
+type Invitation = {
+  id: string;
+  title: string | null;
+  theme: string | null;
+  slug: string;
+  created_at: string;
+  occasions?: { title?: string | null } | null;
+};
 
 export default function Dashboard() {
-  const [invitations, setInvitations] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error] = useState<string | null>(null)
-  const [userId, setUserId] = useState<string | null>(null)
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    ;(async () => {
-      const { data: { user} } = await supabaseClient.auth.getUser()
-      setUserId(user?.id ?? null)
-      fetchInvitations()
-    })()
-  }, [])
+    let active = true;
 
-  const fetchInvitations = async () => {
-    if (!userId) return
+    async function loadInvitations() {
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError) throw authError;
+        if (!user) return;
 
-    const { data, error } = await supabaseClient
-      .from("invitations")
-      .select(`
-        *,
-        occasions (
-          title,
-          occasion_type
-        )
-      `)
-      .eq("owner_id", userId)
-      .order("created_at", { ascending: false })
+        const { data, error: queryError } = await supabase
+          .from("invitations")
+          .select(`*, occasions (title, occasion_type)`)
+          .eq("owner_id", user.id)
+          .order("created_at", { ascending: false });
 
-    if (error) {
-      setError(error.message)
-      setLoading(false)
-      return
+        if (queryError) throw queryError;
+        if (active) setInvitations((data ?? []) as Invitation[]);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Unable to load invitations.");
+      } finally {
+        if (active) setLoading(false);
+      }
     }
 
-    setInvitations(data || [])
-    setLoading(false)
-  }
+    void loadInvitations();
+    return () => { active = false; };
+  }, []);
 
-  if (loading) return <p>Loading...</p>
+  if (loading) return <p className="p-8 text-taupe">Loading your invitations…</p>;
 
   return (
-    <main className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
+    <main className="min-h-screen bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
         <header className="mb-8">
-          <h1 className="text-3xl font-bold text-plum">
-            Dashboard
-          </h1>
-          <p className="text-taupe">
-            Your invitations and rewards
-          </p>
+          <h1 className="text-3xl font-bold text-plum">Dashboard</h1>
+          <p className="text-taupe">Your invitations and rewards</p>
         </header>
-
-        {error && <p className="text-red-600 mb-4">{error}</p>}
-
-        {invitations.length === 0 && (
-          <p className="text-taupe text-center py-12">
-            No invitations yet. <a href="/create" className="text-plum font-medium">Create your first invitation</a>.
-          </p>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {invitations.map((inv) => (
-            <div
-              key={inv.id}
-              className="group border rounded-lg p-6 hover:bg-white transition-colors min-h-[300px]"
-            >
-              <h3 className="text-lg font-medium text-plum mb-2">
-                {inv.title || "Untitled"}
-              </h3>
-              <p className="text-sm text-taupe mb-3">
-                Theme: {inv.theme || "Not selected"}
-              </p>
-              <p className="text-sm text-taupe">
-                {inv.occasions?.title || "Select an occasion"}
-              </p>
-              <div className="mt-4 flex justify-between items-center">
-                <span className="text-taupe small">
-                  {new Date(inv.created_at).toLocaleDateString()}
-                </span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => window.location.href = `/invite/${inv.slug}`}
-                >
-                  View
-                </Button>
+        {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
+        {!error && invitations.length === 0 && <p className="py-12 text-center text-taupe">No invitations yet. <a href="/create" className="font-medium text-plum">Create your first invitation</a>.</p>}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {invitations.map((invitation) => (
+            <article key={invitation.id} className="group min-h-[300px] rounded-lg border p-6 transition-colors hover:bg-white">
+              <h2 className="mb-2 text-lg font-medium text-plum">{invitation.title || "Untitled"}</h2>
+              <p className="mb-3 text-sm text-taupe">Theme: {invitation.theme || "Not selected"}</p>
+              <p className="text-sm text-taupe">{invitation.occasions?.title || "Select an occasion"}</p>
+              <div className="mt-4 flex items-center justify-between">
+                <span className="text-sm text-taupe">{new Date(invitation.created_at).toLocaleDateString()}</span>
+                <Button type="button" onClick={() => { window.location.href = `/invite/${invitation.slug}`; }}>View</Button>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
     </main>
-  )
+  );
 }

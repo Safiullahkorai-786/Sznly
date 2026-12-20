@@ -1,22 +1,41 @@
-import "./globals.css"
-import { SupabaseClient } from "@supabase/supabase-js"
-import { createClient } from "@supabase/ssr"
-import Link from "next/link"
-import { useEffect, useState } from "react"
+@import "tailwindcss";
 
-export const metadata = {
-  title: "Sznly - Make every moment an occasion",
-  description: "Create immersive, animated invitation websites for weddings, birthdays, festivals, and more",
+:root {
+  color-scheme: light;
+  --sznly-plum: #211827;
+  --sznly-taupe: #746b70;
+  --sznly-champagne: #eadcc8;
+  --sznly-background: #faf8f5;
+  --sznly-foreground: #211827;
+  --sznly-border: #e8e1da;
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <body>{children}</body>
-    </html>
-  )
+@theme inline {
+  --color-plum: var(--sznly-plum);
+  --color-taupe: var(--sznly-taupe);
+  --color-champagne: var(--sznly-champagne);
+  --color-background: var(--sznly-background);
+  --color-foreground: var(--sznly-foreground);
+  --color-border: var(--sznly-border);
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--sznly-background);
+  color: var(--sznly-foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+button, input, select, textarea { font: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
