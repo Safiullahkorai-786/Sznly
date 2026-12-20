@@ -15,7 +15,7 @@ type PublicInvitation = {
   occasion_type: string;
   content: { partner_name?: string; welcome_message?: string; dress_code?: string; rsvp_enabled?: boolean };
   events: ExperienceEvent[];
-  media: Array<ExperienceMedia & { storage_path: string; mime_type: string; sort_order: number }>;
+  media: Array<Omit<ExperienceMedia, "url"> & { storage_path: string; mime_type: string; sort_order: number }>;
 };
 
 export default async function PublicInvitationPage({ params }: { params: Promise<{ slug: string }> }) {
