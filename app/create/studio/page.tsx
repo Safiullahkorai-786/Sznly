@@ -392,6 +392,7 @@ export default function SznlyStudioPage() {
 
       {view === "home" ? (
         <section className="studio-home">
+          {error && <p className="studio-alert studio-alert-error" role="alert">{error}</p>}
           <div className="studio-home-hero">
             <div className="studio-home-copy">
               <p className="studio-overline">THE ART OF INVITING</p>
@@ -526,7 +527,7 @@ export default function SznlyStudioPage() {
                     <label className="studio-field full"><span>Names of the hosts / celebrants</span><input value={partnerName} onChange={(event) => setPartnerName(event.target.value)} maxLength={120} placeholder="e.g. Ava & Noah" /><small>These names take center stage in the opening reveal.</small></label>
                     <label className="studio-field full"><span>A note to your guests</span><textarea value={welcome} onChange={(event) => setWelcome(event.target.value)} maxLength={1000} rows={4} placeholder="Write a few words from the heart…" /><small>{welcome.length}/1000 characters</small></label>
                   </div>
-                  <div className="studio-toggle-row"><div><strong>Guest RSVP</strong><p>Let guests confirm whether they can attend.</p></div><button type="button" role="switch" aria-checked={rsvpEnabled} onClick={() => setRsvpEnabled((value) => !value)} className={"studio-switch " + (rsvpEnabled ? "on" : "")}><span /></button></div>
+                  <div className="studio-toggle-row"><div><strong>Guest RSVP</strong><p>Let guests confirm whether they can attend.</p></div><button type="button" role="switch" aria-label="Enable guest RSVP" aria-checked={rsvpEnabled} onClick={() => setRsvpEnabled((value) => !value)} className={"studio-switch " + (rsvpEnabled ? "on" : "")}><span /></button></div>
                 </section>
               )}
 
