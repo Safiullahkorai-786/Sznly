@@ -45,6 +45,7 @@ export function WeddingBookExperience({
 }: WeddingBookExperienceProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
+  const [tasselProgress, setTasselProgress] = useState(0);
   const revealRef = useRef<HTMLDivElement>(null);
   const hasOpenedRef = useRef(false);
   const coverRef = useRef<HTMLButtonElement>(null);
@@ -54,7 +55,7 @@ export function WeddingBookExperience({
   const displayNames = partnerName?.trim() || title;
 
   const openBook = useCallback(() => { hasOpenedRef.current = true; setIsOpen(true); }, []);
-  const revealDate = useCallback(() => setDateRevealed(true), []);
+  const revealDate = useCallback(() => { setDateRevealed(true); setTasselProgress(0); }, []);
 
   useEffect(() => {
     const changed = previousDateRevealedRef.current !== dateRevealed;
@@ -146,12 +147,14 @@ export function WeddingBookExperience({
                   axis="vertical"
                   threshold={38}
                   label="Pull down the golden tassel to reveal the wedding date"
+                  onDragProgress={setTasselProgress}
                   onSwipe={(direction) => { if (direction === "down") revealDate(); }}
                 >
                   <button
                     ref={dateActionRef}
                     type="button"
                     className="sznly-wedding-tassel"
+                    style={{ transform: `translateY(${tasselProgress * 28}px)` }}
                     onClick={revealDate}
                     aria-label="Reveal the wedding date"
                   >
