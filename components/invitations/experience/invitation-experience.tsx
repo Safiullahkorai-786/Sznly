@@ -199,7 +199,7 @@ export function InvitationExperience(props: Props) {
         {place && mapUrl && <section className="sx-section sx-location"><p className="sx-eyebrow">{occasion === "christmas" ? "WHERE THE MAGIC HAPPENS" : "FIND YOUR WAY"}</p><h2>{place.venue || "The gathering place"}</h2>{place.address && <p>{place.address}</p>}<a className="sx-outline-link" href={mapUrl} target="_blank" rel="noreferrer"><MapPin size={15} /> Get directions</a></section>}
 
         {music.length > 0 && <section className="sx-music"><span><Music2 size={16} /> A song for the moment</span>{music.map((item) => <audio key={item.id} src={item.url} controls preload="none" aria-label={item.alt_text || "Invitation music"} />)}<small>Music plays only when you choose to press play.</small></section>}
-        {rsvpEnabled && rsvpSlot && <section className="sx-section sx-rsvp"><p className="sx-eyebrow">KINDLY REPLY</p><h2>Will you be joining us?</h2>{rsvpSlot}</section>}
+        {rsvpEnabled && <section className="sx-section sx-rsvp"><p className="sx-eyebrow">KINDLY REPLY</p><h2>Will you be joining us?</h2>{rsvpSlot || <div className="sx-rsvp-preview"><span>Your name</span><span>Joyfully accepts　·　Regretfully declines</span><span>Number of guests</span><small>Guest RSVP form preview · Active when published</small></div>}</section>}
         <footer className="sx-footer"><span>✦</span><p>{copy.note}</p><button type="button" className="sx-replay" onClick={replayOpening}>Replay the opening</button><small>MADE WITH LOVE · <b>sznly.</b></small>{slug && <span className="sx-footer-slug">INVITATION · {slug}</span>}</footer>
       </div>
       <div className="sx-experience-end" aria-hidden="true">Made with sznly.</div>
