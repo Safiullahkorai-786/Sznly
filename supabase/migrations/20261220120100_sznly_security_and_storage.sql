@@ -112,6 +112,13 @@ grant update (moderation_status) on public.rsvp_responses to authenticated;
 grant select on public.referral_codes, public.referrals,
   public.reward_ledger, public.entitlements to authenticated;
 
+-- Server-only administrative operations use the service role; never expose its key to browsers.
+grant all on public.profiles, public.occasions, public.invitations,
+  public.invitation_events, public.invitation_media, public.rsvp_responses,
+  public.referral_codes, public.referrals, public.reward_ledger, public.entitlements
+  to service_role;
+grant usage on schema public to service_role;
+
 -- Only a curated, allow-listed projection is readable without authentication.
 -- This view intentionally runs with its owner privileges; it exposes no owner IDs,
 -- raw JSON, draft records, RSVP data, referral data, or private media metadata.

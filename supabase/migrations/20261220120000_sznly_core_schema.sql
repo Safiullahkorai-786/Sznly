@@ -116,14 +116,15 @@ create table public.referral_codes (
   status text not null default 'active' check (status in ('active', 'exhausted', 'revoked')),
   created_at timestamptz not null default now(),
   used_at timestamptz,
-  constraint referral_code_usage_limit_check check (usage_count <= max_uses)
+  constraint referral_code_usage_limit_check check (usage_count <= max_uses),
+  constraint referral_codes_id_user_unique unique (id, user_id)
 );
 
 create table public.referrals (
   id uuid primary key default gen_random_uuid(),
   referrer_id uuid not null references auth.users(id) on delete cascade,
   referred_user_id uuid not null unique references auth.users(id) on delete cascade,
-  code_id uuid not null references public.referral_codes(id) on delete restrict,
+  code_id uuid not null,
   status text not null default 'pending'
     check (status in ('pending', 'qualified', 'redeemed', 'rejected')),
   attributed_at timestamptz not null default now(),
@@ -131,6 +132,8 @@ create table public.referrals (
   redeemed_at timestamptz,
   rejection_reason text check (rejection_reason is null or char_length(rejection_reason) <= 500),
   constraint referrals_not_self_referred check (referrer_id <> referred_user_id),
+  constraint referrals_code_owner_fk foreign key (code_id, referrer_id)
+    references public.referral_codes(id, user_id) on delete restrict,
   constraint referrals_referrer_pair_unique unique (id, referrer_id)
 );
 
