@@ -47,15 +47,19 @@ If a critical feature used by Sznly is incompatible, use the documented OpenNext
 - Do not replace the production Pages hostname until the Worker is built and tested.
 - Preserve a rollback path to the existing Pages deployment and record the Worker version/commit SHA.
 
-## First isolated Worker deployment
+## First Worker deployment and reversible hostname route
 
 - Worker: `sznly`
-- Public test hostname: `https://sznly.safiullahkorai600.workers.dev`
-- Cloudflare Worker version: `5ecf9004-717b-441d-ba83-814868637c9c`
-- Initial source commit: `599fce52c6dcc9414b6370b3b4bfa892d41dd02c`
+- Worker URL: `https://sznly.safiullahkorai600.workers.dev`
+- Latest deployed Worker version: `4aef612e-9931-4f9f-96de-c781e7dce27e`
+- Source commit deployed: `452822a3a18c12782e352e89435b85c00f0535d9`
 - Deployment command: `npx cf deploy --force`
-- Build completed and uploaded 35 static assets; Cloudflare reported a 33 ms Worker startup time.
-- The next gate is an external HTTPS smoke test before moving the custom hostname.
+- Worker build succeeded, static assets were uploaded, and Cloudflare reported a 33 ms startup time.
+- Worker Route: `sznly.safiullahkorai.com/*` -> `sznly` (route ID `a71d001de7194770abbcf31e716cd0cd`).
+- Both the `workers.dev` hostname and `https://sznly.safiullahkorai.com` returned the expected homepage in GitHub Actions.
+- Additional live checks passed for the homepage, a static asset, the login page, and the protected `/create` redirect.
 
-The Worker currently points at the connected Supabase project. That project still has no Sznly application migrations/tables or Storage buckets, and the server-only Supabase secret key and Safepay credentials are not configured. Therefore this deployment proves the Worker runtime and public homepage path, not the complete authenticated SaaS lifecycle. Keep the Pages hostname in place until the database environment is prepared and the application routes are verified.
+The hostname is currently served by the Worker Route. The original Pages CNAME and Pages custom-domain attachment are intentionally still present, so removing the Worker Route is a quick rollback to Pages. This is a reversible migration/testing stage, not the final Pages-to-Workers custom-domain cutover.
+
+The Worker points at the connected Supabase project. That project still has no Sznly application migrations/tables or Storage buckets, and the server-only Supabase secret key and Safepay credentials are not configured. The public website is reachable, but account creation, invitation persistence, media, RSVP, referrals, and billing are not yet production-ready. Keep the Pages project as rollback until the Supabase environment is prepared and the full application journey is verified.
 
