@@ -81,5 +81,7 @@ jobs:
           git add package.json package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "security: patch React and transitive dependencies for Workers"
+            git fetch origin feat/phase-5-cloudflare-workers
+            git rebase origin/feat/phase-5-cloudflare-workers
             git push origin HEAD:feat/phase-5-cloudflare-workers
           fi
