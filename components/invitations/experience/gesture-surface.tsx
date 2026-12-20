@@ -3,7 +3,7 @@
 import { useRef, type PointerEvent, type ReactNode } from "react";
 
 export type GestureDirection = "left" | "right" | "up" | "down";
-export export type GestureAxis = "horizontal" | "vertical" | "both";
+export type GestureAxis = "horizontal" | "vertical" | "both";
 
 export type GestureSurfaceProps = {
   children: ReactNode;
