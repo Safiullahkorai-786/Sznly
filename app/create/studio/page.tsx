@@ -616,7 +616,7 @@ export default function SznlyStudioPage() {
               <div className="studio-preview-heading"><div><span className="studio-live-dot" /> LIVE GUEST EXPERIENCE</div><button type="button" onClick={() => setPreviewKey((value) => value + 1)} title="Replay invitation opening"><WandSparkles size={15} /> Replay</button></div>
               <div className="studio-phone">
                 <InvitationExperience
-                  key={previewKey}
+                  key={occasion + "-" + theme + "-" + previewKey}
                   mode="preview"
                   occasionType={occasion}
                   occasionTitle={occasionOptions.find((item) => item.id === occasion)?.name}
