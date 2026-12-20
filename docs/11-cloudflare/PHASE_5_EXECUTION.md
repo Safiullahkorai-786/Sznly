@@ -1,0 +1,48 @@
+# Phase 5 — Cloudflare Workers migration execution
+
+**Target hostname:** `sznly.safiullahkorai.com`  
+**Starting point:** `feat/phase-5-safepay-subscriptions`  
+**Deployment strategy:** Preserve the current Pages deployment while validating a separate Worker. Do not attach the production hostname until the Worker preview passes.
+
+## Current repository facts
+
+- Application framework: Next.js 15.5.9, React 19.1.1, Node.js 22.
+- App Router, React Server Components, client components, route handlers, and Supabase SSR are in use.
+- Middleware refreshes Supabase sessions and protects `/dashboard/*` and `/create/*`.
+- Billing route handlers explicitly select the Node.js runtime and use `node:crypto`.
+- Supabase remains the system of record; this migration does not move the database or media to Cloudflare.
+- The repository has no existing `wrangler.jsonc`, `cloudflare.config.ts`, or Cloudflare adapter configuration.
+- The current Cloudflare Pages project is `sznly`; its production branch is `main`, and `sznly.safiullahkorai.com` is attached to Pages.
+
+## Adapter selection gate
+
+Cloudflare currently recommends vinext for new Next.js Workers deployments, but vinext is beta. Run `npx vinext check` against this exact application before selecting it. The new compatibility workflow also verifies the existing Next.js typecheck and production build.
+
+If a critical feature used by Sznly is incompatible, use the documented OpenNext Cloudflare adapter instead. Do not configure both adapters together. In particular, test:
+
+- App Router and server components.
+- Middleware and Supabase SSR cookie refresh.
+- Route handlers, including the Node.js runtime billing routes.
+- Node.js crypto usage in Safepay webhook verification.
+- Supabase browser/server clients and server-only admin client boundaries.
+- `next/image`, static assets, and all imported packages.
+
+## Deployment sequence
+
+1. Pass the adapter compatibility check and select one adapter.
+2. Add the adapter's generated source configuration and pinned dependencies.
+3. Build and run the Worker locally; smoke-test public pages, auth, editor, invitation rendering, RSVP, and billing endpoints.
+4. Create an isolated Worker deployment using non-production Supabase configuration.
+5. Verify the public Worker URL, server-side routes, cookies, and logs.
+6. Configure production Worker secrets without exposing them in GitHub or browser bundles.
+7. Only after preview verification, detach `sznly.safiullahkorai.com` from Pages and attach it to the Worker. Keep the Pages project and its last successful deployment available for rollback.
+8. Verify DNS, TLS, canonical URL, OAuth callback URLs, and mobile/desktop behavior.
+
+## Safety boundaries
+
+- No Supabase production migrations or data changes are part of the Worker deployment.
+- Do not move Supabase Storage to R2 as part of this migration.
+- Do not enable Safepay checkout; billing remains disabled until provider setup and sandbox tests.
+- Never cache authenticated dashboard, editor, billing, or private RSVP responses publicly.
+- Do not replace the production Pages hostname until the Worker is built and tested.
+- Preserve a rollback path to the existing Pages deployment and record the Worker version/commit SHA.
