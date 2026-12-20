@@ -96,7 +96,7 @@ create table public.invitation_media (
   created_at timestamptz not null default now(),
   constraint invitation_media_path_scope_check
     check (storage_path like invitation_id::text || '/%'),
-  constraint invitation_media_mime_type_check check (
+  constraint invitation_media_mime_type_allowed_check check (
     (media_type = 'photo' and mime_type in ('image/jpeg', 'image/png', 'image/webp'))
     or (media_type = 'music' and mime_type in ('audio/mpeg', 'audio/mp4'))
     or (media_type = 'video' and mime_type = 'video/mp4')
