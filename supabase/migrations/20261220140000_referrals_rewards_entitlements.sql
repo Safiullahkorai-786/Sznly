@@ -260,7 +260,6 @@ begin
       insert into public.reward_ledger(user_id, referral_id, reward_type, status)
       values (v_referral.referrer_id, v_referral.id, 'premium_days', 'available')
       on conflict (referral_id) do nothing;
-    end if;
   end if;
   return new;
 end;
@@ -337,7 +336,6 @@ begin
           using errcode = 'P0001';
       end if;
     end if;
-  end if;
   return new;
 end;
 $$;
