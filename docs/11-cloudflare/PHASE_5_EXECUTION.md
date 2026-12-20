@@ -63,3 +63,30 @@ The hostname is currently served by the Worker Route. The original Pages CNAME a
 
 The Worker points at the connected Supabase project. That project still has no Sznly application migrations/tables or Storage buckets, and the server-only Supabase secret key and Safepay credentials are not configured. The public website is reachable, but account creation, invitation persistence, media, RSVP, referrals, and billing are not yet production-ready. Keep the Pages project as rollback until the Supabase environment is prepared and the full application journey is verified.
 
+
+## Current deployment status — 2026-12-20
+
+- Worker name: `sznly`.
+- Worker version: `aa34d03b-0818-4817-b836-112294a22cd3`.
+- Worker URL: `https://sznly.safiullahkorai600.workers.dev`.
+- Adapter: vinext with Cloudflare Vite plugin and typed `cloudflare.config.ts`.
+- Dependency remediation: React and React DOM pinned to 19.3.1; PostCSS and fflate overrides applied; npm audit reports zero vulnerabilities.
+- Runtime bindings: Supabase project URL and publishable key, `APP_URL`, and `SAFEPAY_ENV=sandbox`. No Supabase service-role/secret key or Safepay secrets were installed.
+- Worker Logs, sampled Traces (5%), and Issues are enabled. Cloudflare source maps are generated/uploaded by the current CLI/plugin defaults.
+- Live hostname routing: an existing proxied DNS CNAME remains pointed at Pages, and the existing Worker route `sznly.safiullahkorai.com/*` targets Worker `sznly`. This gives a reversible Worker cutover without deleting the Pages custom-domain association or changing DNS.
+- Pages project and its custom-domain configuration remain available for rollback.
+
+## Known application-level dependency
+
+The connected hosted Supabase project currently has no Sznly application tables or applied migrations. The Worker can serve the public homepage, static assets, and login UI, and the protected route redirects to login. Invitation data, dashboard data, RSVP persistence, referral rewards, and billing operations still depend on the hosted Supabase schema and server secrets being configured in the appropriate earlier phases. Safepay remains sandbox-only and checkout is not enabled.
+
+## Verification completed
+
+- vinext compatibility check.
+- TypeScript check.
+- Worker production build.
+- Local Worker runtime homepage smoke test.
+- Deployed `workers.dev` homepage, static asset, login page, and protected-route redirect smoke tests.
+- npm audit with zero high, critical, or total advisories after dependency remediation.
+
+The custom hostname route is verified separately in the deployment workflow. Do not remove the Pages custom-domain association or DNS CNAME as part of this reversible stage.
