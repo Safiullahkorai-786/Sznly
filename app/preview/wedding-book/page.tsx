@@ -20,8 +20,8 @@ export default function WeddingBookPreviewPage() {
       </div>
       <div className="mx-auto mt-6 max-w-3xl overflow-hidden rounded-[1.5rem] border border-[#d9bca7]/25 shadow-2xl shadow-black/20">
         <WeddingBookExperience
-          title="Avery"
-          partnerName="Jordan"
+          title="The wedding of"
+          partnerName="Avery & Jordan"
           welcomeMessage="With our families, we would be delighted to have you with us as we begin this new chapter together."
           eventDate="2027-05-15T12:00:00.000Z"
           timeZone="Asia/Karachi"
