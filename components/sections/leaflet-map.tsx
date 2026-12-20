@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 type LeafletMapProps = {
@@ -15,21 +14,35 @@ export function LeafletMap({ coordinates, address }: LeafletMapProps) {
   useEffect(() => {
     if (!coordinates || !containerRef.current) return;
 
-    const map = L.map(containerRef.current).setView(
-      [coordinates.lat, coordinates.lng],
-      15
-    );
+    let active = true;
+    let map: import("leaflet").Map | undefined;
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors',
-    }).addTo(map);
+    async function initializeMap() {
+      // Leaflet reads the browser window during module initialization.
+      // Load it only in the browser so Next.js can prerender importing routes.
+      const leafletModule = await import("leaflet");
+      if (!active || !containerRef.current) return;
 
-    L.marker([coordinates.lat, coordinates.lng])
-      .addTo(map)
-      .bindPopup(address || "Venue location");
+      const L = leafletModule.default;
+      map = L.map(containerRef.current).setView(
+        [coordinates.lat, coordinates.lng],
+        15
+      );
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors',
+      }).addTo(map);
+
+      L.marker([coordinates.lat, coordinates.lng])
+        .addTo(map)
+        .bindPopup(address || "Venue location");
+    }
+
+    void initializeMap();
 
     return () => {
-      map.remove();
+      active = false;
+      map?.remove();
     };
   }, [coordinates, address]);
 
