@@ -11,12 +11,15 @@ type InvitationEvent = {
   iana_timezone: string; venue: string | null; address: string | null;
   dress_code: string | null; description: string | null; coordinates?: { lat: number; lng: number } | null;
 };
+type PublicMedia = {
+  id: string; media_type: "photo" | "video" | "music"; mime_type: string;
+  alt_text: string | null; storage_path: string; sort_order: number;
+};
 type PublicInvitation = {
   slug: string; title: string; theme: string; published_at: string; expires_at: string;
   occasion_title: string; occasion_type: string;
   content: { partner_name?: string; welcome_message?: string; dress_code?: string; rsvp_enabled?: boolean };
-  events: InvitationEvent[];
-  media: { id: string; media_type: string; alt_text: string | null; storage_path?: string }[];
+  events: InvitationEvent[]; media: PublicMedia[];
 };
 
 export default async function PublicInvitationPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -28,11 +31,15 @@ export default async function PublicInvitationPage({ params }: { params: Promise
   const invitation = data as unknown as PublicInvitation;
   const theme = getInvitationTheme(invitation.theme);
   const style = {
-    "--theme-primary": theme.tokens.primary,
-    "--theme-accent": theme.tokens.accent,
-    "--theme-background": theme.tokens.background,
-    "--theme-foreground": theme.tokens.foreground,
+    "--theme-primary": theme.tokens.primary, "--theme-accent": theme.tokens.accent,
+    "--theme-background": theme.tokens.background, "--theme-foreground": theme.tokens.foreground,
   } as CSSProperties;
+
+  const mediaWithUrls = await Promise.all((invitation.media ?? []).map(async (item) => {
+    const { data: signed, error: signedError } = await supabase.storage.from("invitation-media").createSignedUrl(item.storage_path, 60 * 60);
+    return signedError || !signed?.signedUrl ? null : { ...item, url: signed.signedUrl };
+  }));
+  const visibleMedia = mediaWithUrls.filter((item): item is NonNullable<typeof item> => item !== null);
 
   return (
     <main style={style} className="min-h-screen bg-[var(--theme-background)] px-4 py-12 text-[var(--theme-foreground)] sm:py-16">
@@ -69,10 +76,17 @@ export default async function PublicInvitationPage({ params }: { params: Promise
           )}
         </section>
 
-        {invitation.media.length > 0 && (
-          <section className="border-t border-[var(--theme-accent)]/50 px-6 py-8 text-center sm:px-14">
-            <h2 className="text-xl font-semibold" style={{ fontFamily: theme.typography.display }}>A little more to remember</h2>
-            <p className="mt-2 text-sm opacity-70">The hosts have added {invitation.media.length} special {invitation.media.length === 1 ? "memory" : "memories"} to this invitation.</p>
+        {visibleMedia.length > 0 && (
+          <section className="border-t border-[var(--theme-accent)]/50 px-6 py-8 sm:px-14">
+            <h2 className="text-center text-xl font-semibold" style={{ fontFamily: theme.typography.display }}>A little more to remember</h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {visibleMedia.map((item) => <figure key={item.id} className="overflow-hidden rounded-xl bg-[var(--theme-background)]">
+                {item.media_type === "photo" && <img src={item.url} alt={item.alt_text || "A memory shared by the hosts"} loading="lazy" className="max-h-[28rem] w-full object-cover" />}
+                {item.media_type === "video" && <video src={item.url} controls preload="metadata" className="w-full" aria-label={item.alt_text || "Invitation video"} />}
+                {item.media_type === "music" && <div className="p-4"><p className="mb-2 text-sm font-medium">{item.alt_text || "A song for the celebration"}</p><audio src={item.url} controls preload="none" className="w-full" /></div>}
+                {item.alt_text && item.media_type === "photo" && <figcaption className="p-3 text-center text-xs opacity-70">{item.alt_text}</figcaption>}
+              </figure>)}
+            </div>
           </section>
         )}
 
@@ -83,9 +97,7 @@ export default async function PublicInvitationPage({ params }: { params: Promise
             <div className="mx-auto max-w-lg"><RsvpForm slug={slug} /></div>
           </section>
         )}
-        <footer className="border-t border-[var(--theme-accent)]/50 px-6 py-8 text-center">
-          <p className="text-xs uppercase tracking-[0.24em] opacity-60">With love · Sznly</p>
-        </footer>
+        <footer className="border-t border-[var(--theme-accent)]/50 px-6 py-8 text-center"><p className="text-xs uppercase tracking-[0.24em] opacity-60">With love · Sznly</p></footer>
       </article>
       <p className="mt-6 text-center text-xs tracking-wide opacity-50">Made with Sznly</p>
     </main>
