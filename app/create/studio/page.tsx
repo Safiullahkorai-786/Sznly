@@ -340,7 +340,7 @@ export default function SznlyStudioPage() {
   };
 
   const previewDate = firstEvent?.startsAt ? humanDate(new Date(firstEvent.startsAt).toISOString(), firstEvent.timeZone) : "";
-  const coverIcon = selectedOccasion.Icon;
+  const CoverIcon = selectedOccasion.Icon;
 
   if (loading) {
     return <main className="studio-shell"><div className="studio-loading"><span className="studio-spinner" /><p>Preparing your studio…</p></div></main>;
@@ -532,7 +532,7 @@ export default function SznlyStudioPage() {
                   <div className="studio-preview-cover-wrap">
                     <button type="button" className="studio-preview-cover" onClick={() => setPreviewOpen(true)} aria-label="Open live invitation preview" aria-expanded={previewOpen}>
                       <span className="studio-cover-frame">
-                        <span className="studio-cover-emblem"><coverIcon size={34} strokeWidth={1.2} /></span>
+                        <span className="studio-cover-emblem"><CoverIcon size={34} strokeWidth={1.2} /></span>
                         <span className="studio-cover-brand">sznly.</span>
                         <span className="studio-cover-rule" />
                         <span className="studio-cover-title">{title || selectedOccasion.name + " invitation"}</span>
