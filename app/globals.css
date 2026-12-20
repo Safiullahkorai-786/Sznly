@@ -976,3 +976,49 @@ button, input, select, textarea { font: inherit; }
   .sx-opening.is-open { opacity:0; }
   .sx-content.is-visible { opacity:1; transform:none; }
 }
+
+
+
+/* Occasion-specific opening choreography from the Sznly v3 reference. */
+.sx-content { display:none; opacity:1; transform:none; }
+.sx-content.is-visible { display:block; animation:sxContentReveal .8s cubic-bezier(.2,.7,.2,1) .28s both; }
+@keyframes sxContentReveal { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
+.sx-opening.is-open .sx-object-birthday .sx-object-cover { transform:translateY(-72%) rotate(-12deg) rotateX(-28deg); opacity:.15; }
+.sx-opening.is-open .sx-object-christmas .sx-object-cover { transform:translateY(-42px) rotate(-9deg) scale(.88); opacity:0; }
+.sx-opening.is-open .sx-object-halloween .sx-object-cover { transform:rotateY(-178deg) rotateZ(-4deg); }
+.sx-opening.is-open .sx-object-farewell .sx-object-cover { transform:translateX(135%) rotate(13deg); opacity:0; }
+.sx-opening.is-open .sx-object-celebration .sx-object-cover { transform:scale(1.45) rotate(14deg); opacity:0; }
+.sx-opening.is-open .sx-object-wedding .sx-object-cover { transform:rotateY(-160deg); }
+.sx-object-birthday .sx-object-ribbon { transform:translateX(-50%) rotate(9deg); }
+.sx-opening.is-open .sx-object-birthday .sx-object-ribbon { opacity:0; transform:translate(-50%,-55px) rotate(18deg); }
+.sx-opening.is-open .sx-object-christmas .sx-object-bow { opacity:0; transform:translate(-50%,-65px) rotate(30deg); }
+.sx-opening.is-open .sx-object-farewell .sx-ticket-stamp { opacity:0; transform:translate(35px,-45px) rotate(35deg); }
+.sx-opening.is-open .sx-object-celebration .sx-object-art { animation:sxPop .8s ease-out both; }
+@keyframes sxPop { 0%{transform:scale(1)} 45%{transform:scale(1.5) rotate(-12deg)} 100%{transform:scale(.7);opacity:0} }
+.sx-object-wedding .sx-object-cover { box-shadow:inset 0 0 0 5px rgba(255,255,255,.05),inset 0 0 0 7px color-mix(in srgb,var(--sx-accent) 55%,transparent),inset 12px 0 18px rgba(0,0,0,.2); }
+.sx-object-halloween .sx-object-pages { background:linear-gradient(145deg,#291d37,#120d1b); color:#f2c18b; }
+.sx-object-halloween .sx-object-cover::before { box-shadow:0 0 20px rgba(255,130,44,.18); }
+.sx-object-farewell .sx-object-pages { background:repeating-linear-gradient(0deg,#fff8ed 0 17px,#e7d4be 17px 18px); }
+.sx-object-farewell .sx-object-cover strong { letter-spacing:.12em; }
+.sx-object-christmas .sx-object-pages { background:linear-gradient(135deg,#fdf6e3,#e7eadc); }
+.sx-object-celebration .sx-object-cover { box-shadow:inset 0 0 0 4px rgba(255,255,255,.07),0 0 24px color-mix(in srgb,var(--sx-accent) 18%,transparent); }
+
+/* Theme picker thumbnails read as miniature invitation covers, not generic colour bars. */
+.studio-theme-swatch { position:relative; align-items:center; justify-content:center; padding:0; }
+.studio-theme-swatch::before { content:""; position:absolute; inset:7px 10px; border:1px solid var(--swatch-b); border-radius:3px 7px 7px 3px; background:linear-gradient(145deg,var(--swatch-bg),color-mix(in srgb,var(--swatch-a) 24%,var(--swatch-bg))); box-shadow:2px 3px 0 rgba(30,20,30,.12); }
+.studio-theme-swatch::after { content:"✦"; position:absolute; top:17px; left:0; right:0; color:var(--swatch-b); font:12px Georgia,serif; text-align:center; }
+.studio-theme-swatch i { position:absolute; z-index:1; bottom:21px; left:50%; width:21px; height:1px; border-radius:0; background:var(--swatch-b); transform:translateX(-50%); }
+.studio-theme-swatch i:nth-child(2) { bottom:15px; width:15px; height:2px; background:var(--swatch-a); }
+.studio-theme-swatch i:nth-child(3) { bottom:10px; width:19px; height:1px; background:var(--swatch-c); }
+.studio-theme-swatch i:nth-child(4) { display:none; }
+.theme-burgundy .studio-theme-swatch::before { border-width:2px; }
+.theme-emerald .studio-theme-swatch::after { content:"❧"; font-size:17px; }
+.theme-midnight .studio-theme-swatch::after { content:"✧"; font-size:17px; }
+.theme-mehndi .studio-theme-swatch::after { content:"❀"; font-size:16px; }
+.theme-minimal .studio-theme-swatch::after { content:"S"; top:19px; font-size:15px; font-style:italic; }
+.theme-rose .studio-theme-swatch::after { content:"♡"; font-size:14px; }
+@media (prefers-reduced-motion:reduce) {
+  .sx-content.is-visible { animation:none !important; }
+  .sx-opening.is-open .sx-object-cover { transform:none !important; opacity:0; }
+  .sx-opening.is-open .sx-object-art { animation:none !important; }
+}
