@@ -2,19 +2,18 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabasePublishableKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  // Allow the app shell to build and run before Supabase is configured.
-  // Authentication enforcement is intentionally handled in the auth phase.
-  if (!supabaseUrl || !supabasePublishableKey) {
-    return response;
+  if (!url || !publishableKey) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("reason", "auth-not-configured");
+    return NextResponse.redirect(loginUrl);
   }
 
-  const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(url, publishableKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -32,17 +31,25 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  // Refresh the auth token when present. Route authorization is a separate step.
-  await supabase.auth.getClaims();
+  // getClaims verifies the access token and refreshes cookies when needed.
+  const { data, error } = await supabase.auth.getClaims();
+
+  if (error || !data?.claims?.sub) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", request.nextUrl.pathname);
+    const redirect = NextResponse.redirect(loginUrl);
+
+    // Preserve any refreshed/cleared auth cookies on the redirect response.
+    response.cookies.getAll().forEach((cookie) => {
+      redirect.cookies.set(cookie);
+    });
+
+    return redirect;
+  }
 
   return response;
 }
 
 export const config = {
-  matcher: [
-    "/invite/:slug",
-    "/dashboard/:path*",
-    "/create/:path*",
-    "/auth/:path*",
-  ],
+  matcher: ["/dashboard/:path*", "/create/:path*"],
 };
