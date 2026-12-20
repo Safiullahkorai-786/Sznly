@@ -21,17 +21,29 @@ export default function CreateOccasion() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { error: insertError } = await getSupabaseBrowserClient()
+      const supabase = getSupabaseBrowserClient();
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!user) throw new Error("Please sign in before creating an occasion.");
+
+      const slug = title.trim().toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "") || crypto.randomUUID();
+
+      const { data, error: insertError } = await supabase
         .from("occasions")
         .insert({
+          owner_id: user.id,
           title: title.trim(),
           occasion_type: occasion,
-          slug: title.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+          slug,
           status: "draft",
-        });
+        })
+        .select("id")
+        .single();
 
       if (insertError) throw insertError;
-      window.location.href = "/create/theme";
+      window.location.href = `/create/theme?occasionId=${data.id}`;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to save the occasion.");
     } finally {
