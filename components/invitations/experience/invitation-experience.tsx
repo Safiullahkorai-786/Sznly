@@ -28,7 +28,7 @@ const occasionCopy: Record<string, { kicker: string; tap: string; title: string;
 const themeTokens: Record<string, { primary: string; accent: string; background: string; foreground: string; cover: string; coverInk: string }> = {
   "rosewater-romance": { primary: "#8e4b63", accent: "#c49a75", background: "#f7e9eb", foreground: "#593c4c", cover: "linear-gradient(145deg,#9b5b70,#4a263e)", coverInk: "#f9e8df" },
   "royal-burgundy": { primary: "#6d2039", accent: "#d4b478", background: "#f0e4d7", foreground: "#432536", cover: "linear-gradient(145deg,#76223e,#261722)", coverInk: "#f5e4c4" },
-  "emerald-garden": { primary: "#28604c", accent: "#cbb98a", background: "linear-gradient(145deg,#e8efe7,#bfd2c3)", foreground: "#254537", cover: "linear-gradient(145deg,#28604c,#17392f)", coverInk: "#f0ead7" },
+  "emerald-garden": { primary: "#28604c", accent: "#cbb98a", background: "#e8efe7", foreground: "#254537", cover: "linear-gradient(145deg,#28604c,#17392f)", coverInk: "#f0ead7" },
   "midnight-celestial": { primary: "#a8a9d5", accent: "#c9c6e5", background: "#252d52", foreground: "#f4ecf2", cover: "linear-gradient(145deg,#45477d,#171a36)", coverInk: "#f6efff" },
   "mehndi-glow": { primary: "#a74b2b", accent: "#e0b64a", background: "#f7e7c2", foreground: "#593a24", cover: "linear-gradient(145deg,#a74b2b,#572b24)", coverInk: "#f9e7b3" },
   "minimal-editorial": { primary: "#62545d", accent: "#c7a88c", background: "#f1eee8", foreground: "#343036", cover: "linear-gradient(145deg,#39333b,#17151a)", coverInk: "#f5eee5" },
