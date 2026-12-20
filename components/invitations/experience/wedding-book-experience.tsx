@@ -49,7 +49,7 @@ export function WeddingBookExperience({
   const hasOpenedRef = useRef(false);
   const coverRef = useRef<HTMLButtonElement>(null);
   const dateText = eventDate ? formatWeddingDate(eventDate, timeZone) : null;
-  const secondName = partnerName?.trim();
+  const displayNames = partnerName?.trim() || title;
 
   const openBook = useCallback(() => { hasOpenedRef.current = true; setIsOpen(true); }, []);
   const revealDate = useCallback(() => setDateRevealed(true), []);
@@ -115,11 +115,8 @@ export function WeddingBookExperience({
         inert={!isOpen}
         aria-live="polite"
       >
-        <p className="sznly-wedding-eyebrow">Together with their families</p>
-        <h1 className="sznly-wedding-names">
-          <span>{title}</span>
-          {secondName && <><span className="sznly-wedding-ampersand" aria-label="and">&amp;</span><span>{secondName}</span></>}
-        </h1>
+        <p className="sznly-wedding-eyebrow">{title}</p>
+        <h1 className="sznly-wedding-names">{displayNames}</h1>
         <p className="sznly-wedding-welcome">
           {welcomeMessage?.trim() || "With joy in our hearts, we invite you to celebrate this special day with us."}
         </p>
