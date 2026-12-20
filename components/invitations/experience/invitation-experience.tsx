@@ -129,7 +129,7 @@ export function InvitationExperience(props: Props) {
     occasion === "graduation" ? <GraduationCap size={70} strokeWidth={1.1} /> : <BookHeart size={70} strokeWidth={1.1} />;
   const style = {
     "--sx-primary": palette.primary, "--sx-accent": palette.accent,
-    "--sx-background": palette.background, "--sx-foreground": palette.foreground,
+    "--sx-background": palette.background, "--sx-foreground": palette.foreground, "--theme-primary": palette.primary, "--theme-accent": palette.accent,
     "--sx-cover": palette.cover, "--sx-cover-ink": palette.coverInk,
   } as CSSProperties;
 
@@ -162,7 +162,7 @@ export function InvitationExperience(props: Props) {
         {first && <section className="sx-section sx-save-date">
           <p className="sx-eyebrow">SAVE THE DATE</p>
           <h2>{occasion === "birthday" ? "A day to make a wish" : occasion === "christmas" ? "A little festive magic" : occasion === "halloween" ? "The night is calling" : occasion === "farewell" ? "Before the next chapter" : "A date to remember"}</h2>
-          <div className={"sx-date-scroll " + (dateRevealed ? "revealed" : "")} style={{ height: (12 + pull * 1.65) + "px" }}>
+          <div className={"sx-date-scroll " + (dateRevealed ? "revealed" : "")} style={{ height: (12 + pull * 2.05) + "px" }}>
             <div className="sx-date-paper"><small>{fmt(first.starts_at, first.iana_timezone, { weekday: "long" }).split(",")[0]}</small><strong>{new Date(first.starts_at).toLocaleDateString("en", { day: "numeric", timeZone: first.iana_timezone || undefined })}</strong><em>{new Date(first.starts_at).toLocaleDateString("en", { month: "long", year: "numeric", timeZone: first.iana_timezone || undefined })}</em><span>{timeText}{first.venue ? " · " + first.venue : ""}</span></div>
           </div>
           <div className="sx-scroll-rod" />
