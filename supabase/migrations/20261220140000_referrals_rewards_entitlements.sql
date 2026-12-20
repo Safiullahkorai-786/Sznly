@@ -276,3 +276,57 @@ comment on function public.claim_referral_code(text) is
   'Atomically attributes one verified account to one active referral code; self-referrals and repeat claims are rejected.';
 comment on function public.redeem_referral_reward(uuid, uuid) is
   'Atomically redeems one available 30-day premium referral reward against an invitation owned by the caller.';
+
+-- Enforce the published-invitation limit at the database boundary, not only in the UI.
+create or replace function private.enforce_invitation_plan_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_has_premium boolean;
+  v_active_count integer;
+begin
+  if new.status = 'published' and old.status is distinct from 'published' then
+    select
+      exists (
+        select 1 from public.subscriptions s
+        where s.user_id = new.owner_id
+          and s.status in ('active', 'trialing')
+          and (s.current_period_end is null or s.current_period_end > pg_catalog.now())
+      )
+      or exists (
+        select 1 from public.entitlements e
+        where e.user_id = new.owner_id
+          and e.invitation_id = new.id
+          and e.entitlement_type = 'premium'
+          and e.status = 'active'
+          and e.starts_at <= pg_catalog.now()
+          and (e.ends_at is null or e.ends_at > pg_catalog.now())
+      )
+    into v_has_premium;
+
+    if not v_has_premium then
+      select count(*)::integer into v_active_count
+      from public.invitations i
+      where i.owner_id = new.owner_id
+        and i.id <> new.id
+        and i.status = 'published'
+        and i.expires_at > pg_catalog.now();
+
+      if v_active_count >= 1 then
+        raise exception 'Free plan allows one active published invitation. Redeem a Premium reward or upgrade your plan.'
+          using errcode = 'P0001';
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger invitations_enforce_plan_limit
+  before update of status on public.invitations
+  for each row execute function private.enforce_invitation_plan_limit();
+
+revoke all on function private.enforce_invitation_plan_limit() from public, anon, authenticated;
