@@ -2,17 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft, ArrowRight, BookHeart, CalendarDays, Check, ChevronRight, Copy,
-  Gift, ImagePlus, MoonStar, PartyPopper, Plane,
+  Flower2, Gift, GraduationCap, ImagePlus, MoonStar, PartyPopper, Plane,
   Plus, Save, Sparkles, Snowflake, Trash2, Upload, WandSparkles
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 import { InvitationMediaManager } from "@/components/invitations/media-manager";
 import { InvitationExperience, type ExperienceEvent, type ExperienceMedia } from "@/components/invitations/experience/invitation-experience";
 
-type OccasionId = "wedding" | "birthday" | "christmas" | "halloween" | "farewell" | "celebration";
+type OccasionId = "wedding" | "birthday" | "christmas" | "halloween" | "farewell" | "celebration" | "mehndi" | "graduation";
 type EventDraft = {
   id: string;
   title: string;
@@ -38,6 +38,8 @@ const occasionOptions: { id: OccasionId; name: string; description: string; Icon
   { id: "halloween", name: "Halloween", description: "A night of mystery", Icon: MoonStar, accent: "violet" },
   { id: "farewell", name: "Farewell", description: "The next chapter awaits", Icon: Plane, accent: "amber" },
   { id: "celebration", name: "Celebration", description: "Gather for something good", Icon: PartyPopper, accent: "plum" },
+  { id: "mehndi", name: "Mehndi", description: "A night of colour and music", Icon: Flower2, accent: "amber" },
+  { id: "graduation", name: "Graduation", description: "Celebrate the next chapter", Icon: GraduationCap, accent: "violet" },
 ];
 
 const themeOptions: ThemeOption[] = [
@@ -81,16 +83,6 @@ const utcValue = (value: string, zone: string) => {
   const iso = new Date(guess).toISOString();
   if (localInputValue(iso, zone) !== value) throw new Error("That local time is invalid in the selected time zone.");
   return iso;
-};
-const humanDate = (value: string, zone: string) => {
-  if (!value) return "Your date will appear here";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Choose a valid date";
-  try {
-    return new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: zone }).format(date);
-  } catch {
-    return new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(date);
-  }
 };
 const explainError = (error: unknown) => {
   const message = error instanceof Error ? error.message : "Something went wrong. Please try again.";
