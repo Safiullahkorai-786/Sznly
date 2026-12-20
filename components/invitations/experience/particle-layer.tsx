@@ -31,5 +31,5 @@ export function ParticleLayer({ kind = "petals", density = "light", className = 
     reducedMotion.addEventListener("change", onMotionChange); if (reducedMotion.matches) draw(0); else frame = window.requestAnimationFrame(draw);
     return () => { if (frame) window.cancelAnimationFrame(frame); resizeObserver.disconnect(); visibility.disconnect(); reducedMotion.removeEventListener("change", onMotionChange); };
   }, [density, kind]);
-  return <canvas ref={canvasRef} className={\`sznly-particle-layer \${className}\`} aria-hidden="true" />;
+  return <canvas ref={canvasRef} className={`sznly-particle-layer ${className}`} aria-hidden="true" />;
 }
