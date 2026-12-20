@@ -1,10 +1,12 @@
 # Phase 5 — Safepay subscription billing
 
 ## Provider choice
+
+Provider documentation: [Safepay subscriptions](https://safepay.pk/docs/payments/get-started/subscriptions) and [Safepay API reference](https://safepay.pk/docs/api-reference).
 Safepay is the first billing adapter because it documents recurring subscription checkout in PKR and USD and is a Pakistan-relevant provider. Stripe is not assumed: its current supported merchant-country list does not include Pakistan. Confirm merchant eligibility, supported currencies, settlement, and subscription terms directly with Safepay before launch.
 
 ## Checkout flow
-1. A signed-in user selects a paid plan.
+1. A signed-in user selects a paid plan. The server sends only Safepay's documented checkout parameters: plan ID, short-lived auth token, environment, success URL, and cancel URL; the merchant reference is stored before redirect and passed as the checkout correlation parameter.
 2. The server reads the enabled plan and Safepay plan ID from the database. Browser-submitted amounts and provider plan IDs are never trusted.
 3. The server persists an `incomplete` subscription and a unique merchant reference before contacting Safepay.
 4. The server requests a short-lived Safepay auth token and creates a hosted checkout URL.
