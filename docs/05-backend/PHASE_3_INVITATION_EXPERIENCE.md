@@ -42,4 +42,6 @@ The cap is a basic shared-invitation safeguard, not a complete abuse-prevention 
 
 ## Validation
 
+A follow-up migration adds the bounded welcome message to the guest-safe view without exposing the raw invitation JSON.
+
 The CI workflow runs TypeScript checks, a Next.js production build, a clean Supabase migration reset, and pgTAP tests. The RSVP test asserts function availability and privilege boundaries. No hosted Supabase project is modified by local CI.
