@@ -104,6 +104,7 @@ const explainError = (error: unknown) => {
 
 export default function SznlyStudioPage() {
   const [view, setView] = useState<"home" | "create" | "dashboard">("home");
+  const [demoMode, setDemoMode] = useState(false);
   const [homeBookOpen, setHomeBookOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
@@ -190,6 +191,21 @@ export default function SznlyStudioPage() {
     let active = true;
     (async () => {
       try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("demo") === "1") {
+          if (!active) return;
+          setDemoMode(true);
+          setUserEmail("Preview mode");
+          setInvitations([{
+            id: "demo-wedding", title: "The wedding of Avery & Jordan", theme: "rosewater-romance",
+            slug: "sample-wedding", status: "published", created_at: new Date().toISOString(),
+            expires_at: null, occasion_id: "demo-occasion",
+            occasions: { title: "Wedding", occasion_type: "wedding" },
+          }]);
+          setView(params.get("view") === "create" ? "create" : params.get("view") === "dashboard" ? "dashboard" : "home");
+          setLoading(false);
+          return;
+        }
         const supabase = getSupabaseBrowserClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (authError) throw authError;
@@ -200,7 +216,6 @@ export default function SznlyStudioPage() {
         if (!active) return;
         setUserId(user.id);
         setUserEmail(user.email ?? "");
-        const params = new URLSearchParams(window.location.search);
         if (params.get("view") === "dashboard") setView("dashboard");
         else if (params.get("view") === "create") setView("create");
         else setView("home");
@@ -237,6 +252,10 @@ export default function SznlyStudioPage() {
 
   const saveInvitation = async (publish: boolean) => {
     setError(""); setNotice("");
+    if (demoMode) {
+      setNotice("Preview mode only — changes are not saved. Sign in on your Sznly site to create a real invitation.");
+      return;
+    }
     if (!userId) { setError("Please sign in before saving your invitation."); return; }
     if (!title.trim()) { setStep(1); setError("Add an invitation title before saving."); return; }
     const completedEvents = events.filter((item) => item.title.trim() && item.startsAt);
@@ -357,6 +376,16 @@ export default function SznlyStudioPage() {
   };
 
   const openExisting = async (item: InvitationCard) => {
+    if (demoMode) {
+      setInvitationId(null); setOccasionId(null); setSlug(""); setSavedStatus("draft");
+      setTitle(item.title); setTheme(item.theme); setOccasion("wedding");
+      setPartnerName("Avery & Jordan");
+      setWelcome("With our families, we would be delighted to have you with us as we begin this new chapter together.");
+      setEvents([{ ...newEvent(0), title: "Wedding Ceremony", startsAt: "2027-05-15T17:00", timeZone: "Asia/Karachi", venue: "The Grand Garden Hall", address: "12 Rosewood Lane, Springfield", dressCode: "Ivory & gold" }]);
+      setView("create"); setStep(0); setPreviewOpen(false); setDateRevealed(false);
+      setNotice("Sample invitation loaded. Preview mode does not save changes.");
+      return;
+    }
     if (!userId) return;
     setLoading(true);
     try { await loadInvitation(item.id, userId); }
