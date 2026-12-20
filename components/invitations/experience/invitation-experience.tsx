@@ -112,6 +112,14 @@ export function InvitationExperience(props: Props) {
     if (drag.current && !dateRevealed) setPull(Math.max(0, Math.min(100, drag.current.value + (event.clientY - drag.current.y) * 1.8)));
   };
   const pullEnd = () => { if (!drag.current) return; if (pull > 32) { setDateRevealed(true); setPull(100); } else setPull(0); drag.current = null; };
+  const replayOpening = () => {
+    setDateRevealed(false);
+    setPull(0);
+    setOpened(false);
+    const host = experienceRef.current;
+    if (host && mode === "preview") host.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    else if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   const icon = occasion === "birthday" ? <Gift size={68} strokeWidth={1.15} /> :
     occasion === "christmas" ? <Snowflake size={70} strokeWidth={1.1} /> :
     occasion === "halloween" ? <MoonStar size={70} strokeWidth={1.1} /> :
@@ -148,7 +156,7 @@ export function InvitationExperience(props: Props) {
           <p className="sx-eyebrow">{occasionTitle || copy.title}</p>
           <div className="sx-monogram">{people.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join(" · ") || "S"}</div>
           <p className="sx-kicker">{copy.title}</p><h1 aria-label={people}>{Array.from(people).map((character, index) => <span key={index} style={{ transitionDelay: (index * 34) + "ms" }}>{character === " " ? "\u00a0" : character}</span>)}</h1>
-          <p className="sx-welcome">{welcomeMessage || copy.note}</p><span className="sx-flourish">✦　❧　✦</span>
+          <p className="sx-welcome">{copy.note}</p><span className="sx-flourish">✦　❧　✦</span>
         </header>
 
         {first && <section className="sx-section sx-save-date">
@@ -158,7 +166,7 @@ export function InvitationExperience(props: Props) {
             <div className="sx-date-paper"><small>{fmt(first.starts_at, first.iana_timezone, { weekday: "long" }).split(",")[0]}</small><strong>{new Date(first.starts_at).toLocaleDateString("en", { day: "numeric", timeZone: first.iana_timezone || undefined })}</strong><em>{new Date(first.starts_at).toLocaleDateString("en", { month: "long", year: "numeric", timeZone: first.iana_timezone || undefined })}</em><span>{timeText}{first.venue ? " · " + first.venue : ""}</span></div>
           </div>
           <div className="sx-scroll-rod" />
-          <button type="button" className="sx-pull" onClick={() => { setDateRevealed(true); setPull(100); }} onPointerDown={pullStart} onPointerMove={pullMove} onPointerUp={pullEnd} onPointerCancel={() => { drag.current = null; setPull(0); }} aria-label={dateRevealed ? "Date revealed" : "Pull to reveal the date"} aria-valuenow={dateRevealed ? 100 : Math.round(pull)} disabled={dateRevealed}>
+          <button type="button" className="sx-pull" onClick={() => { setDateRevealed(true); setPull(100); }} onPointerDown={pullStart} onPointerMove={pullMove} onPointerUp={pullEnd} onPointerCancel={() => { drag.current = null; setPull(0); }} aria-label={dateRevealed ? "Date revealed" : "Pull to reveal the date"} disabled={dateRevealed}>
             <span className="sx-pull-cord" /><span className="sx-pull-token">{occasion === "birthday" ? "🎈" : occasion === "christmas" ? "🔔" : occasion === "halloween" ? "🕷" : occasion === "farewell" ? "✈" : occasion === "celebration" ? "🎉" : occasion === "mehndi" ? "🪔" : occasion === "graduation" ? "🎓" : "✿"}</span>
           </button>
           <p className="sx-pull-hint">{dateRevealed ? dateText : "Pull the keepsake to reveal your date"}</p>
@@ -192,7 +200,7 @@ export function InvitationExperience(props: Props) {
 
         {music.length > 0 && <section className="sx-music"><span><Music2 size={16} /> A song for the moment</span>{music.map((item) => <audio key={item.id} src={item.url} controls preload="none" aria-label={item.alt_text || "Invitation music"} />)}<small>Music plays only when you choose to press play.</small></section>}
         {rsvpEnabled && rsvpSlot && <section className="sx-section sx-rsvp"><p className="sx-eyebrow">KINDLY REPLY</p><h2>Will you be joining us?</h2>{rsvpSlot}</section>}
-        <footer className="sx-footer"><span>✦</span><p>{copy.note}</p><small>MADE WITH LOVE · <b>sznly.</b></small>{slug && <span className="sx-footer-slug">INVITATION · {slug}</span>}</footer>
+        <footer className="sx-footer"><span>✦</span><p>{copy.note}</p><button type="button" className="sx-replay" onClick={replayOpening}>Replay the opening</button><small>MADE WITH LOVE · <b>sznly.</b></small>{slug && <span className="sx-footer-slug">INVITATION · {slug}</span>}</footer>
       </div>
       <div className="sx-experience-end" aria-hidden="true">Made with sznly.</div>
     </div>
