@@ -49,6 +49,7 @@ export function WeddingBookExperience({
   const hasOpenedRef = useRef(false);
   const coverRef = useRef<HTMLButtonElement>(null);
   const dateActionRef = useRef<HTMLButtonElement>(null);
+  const previousDateRevealedRef = useRef(dateRevealed);
   const dateText = eventDate ? formatWeddingDate(eventDate, timeZone) : null;
   const displayNames = partnerName?.trim() || title;
 
@@ -56,8 +57,10 @@ export function WeddingBookExperience({
   const revealDate = useCallback(() => setDateRevealed(true), []);
 
   useEffect(() => {
-    if (isOpen) dateActionRef.current?.focus({ preventScroll: true });
-  }, [dateRevealed]);
+    const changed = previousDateRevealedRef.current !== dateRevealed;
+    previousDateRevealedRef.current = dateRevealed;
+    if (changed && isOpen) dateActionRef.current?.focus({ preventScroll: true });
+  }, [dateRevealed, isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
