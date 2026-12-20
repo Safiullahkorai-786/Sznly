@@ -7,6 +7,10 @@ This phase turns the feature-complete implementation branches into a production-
 ## Current implementation slice
 
 - Replaced the generic landing page with a responsive, editorial-style Sznly homepage using the existing plum, champagne, and warm-neutral brand palette.
+- Refreshed sign-in and account creation screens while preserving Google OAuth, email/password authentication, referral attribution, and redirect behavior.
+- Rebuilt occasion selection as an accessible, responsive card grid with a clear three-step progress indicator.
+- Rebuilt theme selection with six visual theme previews, selected-state feedback, and the existing occasion-scoped draft creation logic.
+- Refreshed the dashboard with invitation statistics, responsive invitation cards, explicit empty/loading/error states, and direct actions for editing, guest responses, and viewing published invitations.
 - Added a clear primary journey to occasion selection, sign-in entry points, theme previews, product capabilities, and a concise three-step explanation.
 - Removed the previous non-functional "Watch Demo" / "Get Started" modal behavior. Primary actions now navigate to real routes.
 - Kept theme previews explicitly illustrative and linked theme exploration to the landing-page gallery; the theme-selection route requires an occasion ID and is not incorrectly linked without one.
