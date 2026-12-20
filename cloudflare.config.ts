@@ -12,6 +12,10 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      NEXT_PUBLIC_SUPABASE_URL: bindings.text("https://gjkpffkoyjndppdhbddk.supabase.co"),
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: bindings.text("sb_publishable_c0n2Udc0-Zo6fMSV3-4UQQ_y5NLZLsi"),
+      APP_URL: bindings.text("https://sznly.safiullahkorai.com"),
+      SAFEPAY_ENV: bindings.text("sandbox"),
     },
   }),
 });
