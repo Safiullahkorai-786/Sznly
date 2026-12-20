@@ -1,81 +1,68 @@
 import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getInvitationTheme } from "@/lib/themeRegistry";
+import { RsvpForm } from "@/components/invitations/rsvp-form";
 
 export const dynamic = "force-dynamic";
 
 type InvitationEvent = {
-  id: string;
-  title: string;
-  event_type: string | null;
-  starts_at: string;
-  iana_timezone: string;
-  venue: string | null;
-  address: string | null;
-  dress_code: string | null;
-  description: string | null;
+  id: string; title: string; event_type: string | null; starts_at: string;
+  iana_timezone: string; venue: string | null; address: string | null;
+  dress_code: string | null; description: string | null; coordinates?: { lat: number; lng: number } | null;
 };
-
 type PublicInvitation = {
-  slug: string;
-  title: string;
-  theme: string;
-  published_at: string;
-  expires_at: string;
-  occasion_title: string;
-  occasion_type: string;
-  content: { partner_name?: string; dress_code?: string; rsvp_enabled?: boolean };
+  slug: string; title: string; theme: string; published_at: string; expires_at: string;
+  occasion_title: string; occasion_type: string;
+  content: { partner_name?: string; welcome_message?: string; dress_code?: string; rsvp_enabled?: boolean };
   events: InvitationEvent[];
-  media: { id: string; media_type: string; alt_text: string | null }[];
+  media: { id: string; media_type: string; alt_text: string | null; storage_path?: string }[];
 };
 
-export default async function PublicInvitationPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function PublicInvitationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("published_invitation_pages")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
-
+  const { data, error } = await supabase.from("published_invitation_pages").select("*").eq("slug", slug).maybeSingle();
   if (error || !data) notFound();
 
   const invitation = data as unknown as PublicInvitation;
+  const theme = getInvitationTheme(invitation.theme);
+  const style = {
+    "--theme-primary": theme.tokens.primary,
+    "--theme-accent": theme.tokens.accent,
+    "--theme-background": theme.tokens.background,
+    "--theme-foreground": theme.tokens.foreground,
+  } as CSSProperties;
 
   return (
-    <main className="min-h-screen bg-[#fbf8f5] px-4 py-12 text-[#34252e]">
-      <article className="mx-auto max-w-3xl rounded-2xl border border-[#e9ded8] bg-white px-6 py-12 shadow-sm sm:px-12">
-        <header className="text-center">
-          <p className="text-xs uppercase tracking-[0.25em] text-[#9a7b79]">{invitation.occasion_title}</p>
-          <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">{invitation.title}</h1>
-          {invitation.content.partner_name && (
-            <p className="mt-4 text-lg text-[#806d70]">{invitation.content.partner_name}</p>
-          )}
+    <main style={style} className="min-h-screen bg-[var(--theme-background)] px-4 py-12 text-[var(--theme-foreground)] sm:py-16">
+      <article className="mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-[var(--theme-accent)]/60 bg-white/75 shadow-xl shadow-black/5">
+        <div className="h-2 w-full bg-[var(--theme-primary)]" />
+        <header className="px-6 pb-10 pt-12 text-center sm:px-14 sm:pt-16">
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--theme-primary)]">{invitation.occasion_title}</p>
+          <div className="mx-auto my-7 h-px w-16 bg-[var(--theme-accent)]" />
+          <p className="text-sm uppercase tracking-[0.2em] opacity-70">Together with their families</p>
+          <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-6xl" style={{ fontFamily: theme.typography.display }}>{invitation.title}</h1>
+          {invitation.content.partner_name && <p className="mt-5 text-lg opacity-80">{invitation.content.partner_name}</p>}
+          <p className="mx-auto mt-6 max-w-xl text-base leading-7 opacity-75">{invitation.content.welcome_message || "With joy in our hearts, we invite you to celebrate with us."}</p>
+          <p className="mt-8 text-xs uppercase tracking-[0.24em] opacity-60">The pleasure of your company is requested</p>
         </header>
 
-        <section className="mt-12 border-t border-[#eee5e0] pt-8">
-          <h2 className="text-xl font-medium">You are invited</h2>
-          {invitation.events.length === 0 ? (
-            <p className="mt-3 text-sm text-[#806d70]">Event details will be shared soon.</p>
-          ) : (
-            <div className="mt-5 space-y-5">
+        <section className="border-t border-[var(--theme-accent)]/50 px-6 py-9 sm:px-14">
+          <h2 className="text-center text-2xl font-semibold" style={{ fontFamily: theme.typography.display }}>The celebration</h2>
+          {invitation.events.length === 0 ? <p className="mt-5 text-center text-sm opacity-70">Event details will be shared soon.</p> : (
+            <div className="mt-7 space-y-4">
               {invitation.events.map((event) => (
-                <section key={event.id} className="rounded-xl bg-[#fbf8f5] p-5">
-                  <h3 className="font-medium">{event.title}</h3>
-                  <p className="mt-1 text-sm text-[#806d70]">
-                    {new Date(event.starts_at).toLocaleString("en", {
-                      dateStyle: "long",
-                      timeStyle: "short",
-                      timeZone: event.iana_timezone,
-                    })}
-                  </p>
-                  {event.venue && <p className="mt-2 text-sm">{event.venue}</p>}
-                  {event.address && <p className="text-sm text-[#806d70]">{event.address}</p>}
-                  {event.dress_code && <p className="mt-2 text-sm">Dress code: {event.dress_code}</p>}
-                  {event.description && <p className="mt-2 text-sm text-[#806d70]">{event.description}</p>}
+                <section key={event.id} className="rounded-2xl border border-[var(--theme-accent)]/50 bg-[var(--theme-background)]/80 p-5 text-center sm:p-7">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--theme-primary)]">{event.event_type || invitation.occasion_type}</p>
+                  <h3 className="mt-2 text-xl font-semibold">{event.title}</h3>
+                  <p className="mt-3 text-sm">{new Date(event.starts_at).toLocaleString("en", { dateStyle: "full", timeStyle: "short", timeZone: event.iana_timezone })}</p>
+                  <p className="mt-1 text-xs opacity-60">{event.iana_timezone}</p>
+                  {event.venue && <p className="mt-4 font-medium">{event.venue}</p>}
+                  {event.address && <p className="mt-1 text-sm opacity-75">{event.address}</p>}
+                  {event.dress_code && <p className="mt-3 text-xs uppercase tracking-wider">Dress code · {event.dress_code}</p>}
+                  {event.description && <p className="mx-auto mt-4 max-w-xl text-sm leading-6 opacity-75">{event.description}</p>}
+                  {event.coordinates && <a className="mt-4 inline-block text-sm font-medium text-[var(--theme-primary)] underline" href={`https://www.google.com/maps/search/?api=1&query=${event.coordinates.lat},${event.coordinates.lng}`} target="_blank" rel="noreferrer">View location</a>}
                 </section>
               ))}
             </div>
@@ -83,24 +70,24 @@ export default async function PublicInvitationPage({
         </section>
 
         {invitation.media.length > 0 && (
-          <section className="mt-10 border-t border-[#eee5e0] pt-8">
-            <h2 className="text-xl font-medium">Gallery</h2>
-            <p className="mt-2 text-sm text-[#806d70]">
-              {invitation.media.length} media item{invitation.media.length === 1 ? "" : "s"} added.
-            </p>
+          <section className="border-t border-[var(--theme-accent)]/50 px-6 py-8 text-center sm:px-14">
+            <h2 className="text-xl font-semibold" style={{ fontFamily: theme.typography.display }}>A little more to remember</h2>
+            <p className="mt-2 text-sm opacity-70">The hosts have added {invitation.media.length} special {invitation.media.length === 1 ? "memory" : "memories"} to this invitation.</p>
           </section>
         )}
 
         {invitation.content.rsvp_enabled && (
-          <section className="mt-10 rounded-xl bg-[#f8f1ed] p-5 text-center">
-            <h2 className="font-medium">RSVP</h2>
-            <p className="mt-2 text-sm text-[#806d70]">
-              RSVP collection is being prepared. Please contact the host directly for now.
-            </p>
+          <section className="border-t border-[var(--theme-accent)]/50 bg-[var(--theme-background)]/70 px-6 py-9 sm:px-14">
+            <h2 className="text-center text-2xl font-semibold" style={{ fontFamily: theme.typography.display }}>Kindly reply</h2>
+            <p className="mt-2 text-center text-sm opacity-70">Please let the hosts know if you can join.</p>
+            <div className="mx-auto max-w-lg"><RsvpForm slug={slug} /></div>
           </section>
         )}
+        <footer className="border-t border-[var(--theme-accent)]/50 px-6 py-8 text-center">
+          <p className="text-xs uppercase tracking-[0.24em] opacity-60">With love · Sznly</p>
+        </footer>
       </article>
-      <p className="mt-6 text-center text-xs tracking-wide text-[#9a7b79]">Made with Sznly</p>
+      <p className="mt-6 text-center text-xs tracking-wide opacity-50">Made with Sznly</p>
     </main>
   );
 }
