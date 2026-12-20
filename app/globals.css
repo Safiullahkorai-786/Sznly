@@ -1052,3 +1052,21 @@ button, input, select, textarea { font: inherit; }
 .sx-rsvp-preview { display:grid; gap:11px; max-width:390px; margin:0 auto; border:1px solid color-mix(in srgb,var(--sx-accent) 55%,transparent); border-radius:15px; padding:17px; background:rgba(255,255,255,.38); text-align:left; }
 .sx-rsvp-preview span { display:block; border:1px solid color-mix(in srgb,var(--sx-accent) 40%,transparent); border-radius:8px; padding:11px 12px; color:var(--sx-foreground); font-size:.68rem; opacity:.82; }
 .sx-rsvp-preview small { color:var(--sx-primary); font-size:.58rem; text-align:center; opacity:.7; }
+
+
+/* Six built themes keep their own visual signature beyond colour alone. */
+.sznly-experience[data-theme="rosewater-romance"] .sx-object-cover::before { border:1px double rgba(255,225,226,.75); border-radius:42% 42% 5px 5px; }
+.sznly-experience[data-theme="rosewater-romance"] .sx-object-art { box-shadow:0 0 0 7px rgba(255,255,255,.05),0 0 24px rgba(217,188,167,.18); }
+.sznly-experience[data-theme="royal-burgundy"] .sx-object-cover::before { border:2px solid rgba(212,175,55,.62); box-shadow:inset 0 0 0 5px rgba(212,175,55,.08); }
+.sznly-experience[data-theme="royal-burgundy"] .sx-object-art { border-radius:8px; background:rgba(212,175,55,.08); box-shadow:0 0 0 4px rgba(212,175,55,.08); }
+.sznly-experience[data-theme="emerald-garden"] .sx-object-cover::before { border-radius:48% 48% 4px 4px; border-color:rgba(165,214,167,.75); }
+.sznly-experience[data-theme="emerald-garden"] .sx-object-art { border-radius:50% 0 50% 0; transform:rotate(-8deg); }
+.sznly-experience[data-theme="midnight-celestial"] .sx-object-cover { background:radial-gradient(circle at 50% 35%,rgba(200,169,200,.18),transparent 43%),var(--sx-cover); }
+.sznly-experience[data-theme="midnight-celestial"] .sx-object-cover::before { border-style:dashed; border-color:rgba(200,169,200,.8); }
+.sznly-experience[data-theme="midnight-celestial"] .sx-object-art { border-style:dashed; box-shadow:0 0 24px rgba(200,169,200,.22); }
+.sznly-experience[data-theme="mehndi-glow"] .sx-object-cover { background:radial-gradient(circle at 50% 43%,rgba(255,183,77,.18),transparent 43%),var(--sx-cover); }
+.sznly-experience[data-theme="mehndi-glow"] .sx-object-cover::before { border:3px double rgba(255,183,77,.78); border-radius:50% 50% 4px 4px; }
+.sznly-experience[data-theme="mehndi-glow"] .sx-object-art { border:2px double #FFB74D; box-shadow:0 0 0 5px rgba(255,183,77,.1),0 0 22px rgba(255,183,77,.2); }
+.sznly-experience[data-theme="minimal-editorial"] .sx-object-cover::before { inset:13px; border:1px solid rgba(255,255,255,.42); border-radius:0; }
+.sznly-experience[data-theme="minimal-editorial"] .sx-object-art { width:48px; height:48px; border-radius:0; border-color:rgba(139,129,125,.8); }
+.sznly-experience[data-theme="minimal-editorial"] .sx-object-wordmark { font-size:1.8rem; letter-spacing:-.04em; }
