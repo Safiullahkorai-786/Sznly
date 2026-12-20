@@ -2,13 +2,14 @@ name: CI
 
 on:
   pull_request:
-    branches: [chore/cloudflare-readiness]
+    branches: [chore/cloudflare-readiness, feat/phase-1-build-foundation]
 
 permissions:
   contents: read
 
 jobs:
-  validate:
+  app:
+    name: Application checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -28,3 +29,28 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+  database:
+    name: Supabase migrations and RLS tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.81.3
+
+      - name: Start local Supabase services
+        run: supabase start -x studio,mailpit,logflare,vector,analytics,imgproxy,edge-runtime,supavisor
+
+      - name: Apply migrations to a fresh local database
+        run: supabase db reset
+
+      - name: Run pgTAP security tests
+        run: supabase test db
+
+      - name: Stop local Supabase services
+        if: always()
+        run: supabase stop --no-backup
