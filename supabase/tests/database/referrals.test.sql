@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(13);
 select has_function('public','get_or_create_referral_code',array[]::text[],'Users can obtain a referral code');
 select has_function('public','claim_referral_code',array['text'],'Users can claim a referral code');
 select has_function('public','redeem_referral_reward',array['uuid','uuid'],'Users can redeem a premium-time reward');
@@ -11,5 +11,7 @@ select ok(not has_table_privilege('authenticated','public.subscriptions','INSERT
 select ok(not has_table_privilege('authenticated','public.subscriptions','UPDATE'),'Clients cannot alter subscription state');
 select ok(not has_table_privilege('anon','public.plan_catalog','SELECT'),'Anonymous users cannot enumerate plan configuration');
 select ok((select prosecdef from pg_proc where oid='public.claim_referral_code(text)'::regprocedure),'Referral claim is transactional in a controlled definer function');
+select has_trigger('public','invitations','invitations_enforce_plan_limit','Free invitation cap is enforced by a database trigger');
+select has_trigger('public','invitations','invitation_qualifies_referral','First publication qualifies a referral');
 select * from finish();
 rollback;
