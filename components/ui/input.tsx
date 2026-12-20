@@ -3,39 +3,26 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  placeholder?: string;
-  value?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  className?: string;
-}
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
 
-export const Input = React.forwardRef<HTMLInputElement, InputProps>(({ 
-  id, 
-  type = "text", 
-  placeholder, 
-  value, 
-  onChange, 
-  className, 
-  ...props 
-}: InputProps) => {
-  // Extract known React Input attributes to avoid spread conflicts
-  const { required, ...rest } = props;
-  
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
+  { id, type = "text", placeholder, value, defaultValue, onChange, className, ...props },
+  ref
+) {
   return (
     <input
+      {...props}
+      ref={ref}
       id={id}
       type={type}
       placeholder={placeholder}
       value={value}
+      defaultValue={value === undefined ? defaultValue : undefined}
       onChange={onChange}
       className={cn(
-        "bg-white rounded-lg border border-gray-200 rounded-md p-2.5 text-sm shadow-sm ring-1 focus:ring-2 focus:ring-primary transition-colors",
-        "placeholder:text-muted-foreground disabled:opacity-50",
-        "required:outline-none required:ring-2 required:ring-primary",
-        className
+        "rounded-lg border border-gray-200 bg-white p-2.5 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-plum disabled:opacity-50",
+        className ?? ""
       )}
-      {...rest}
     />
   );
 });

@@ -1,39 +1,41 @@
-import { NextResponse } from "next/server"
-import type { NextMiddleware } from "next/types"
-import { createClient } from "@supabase/ssr"
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
 
-export const middleware = async (request: Request) => {
-  let res = NextResponse.next()
+export async function middleware(request: NextRequest) {
+  let response = NextResponse.next({ request });
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        get: (name: string) => {
-          const match = document.cookie.match(new RegExp(`(^|; )${name}=([^;]*)`))
-          return match ? match[2] : undefined
-        },
-        set: (name: string, value: string, options: CookieOptions) => {
-          request.cookies.set(name, value)
-          res = NextResponse.next({
-            headers: { "Set-Cookie": `${name}=${value};Path=/;Max-Age=${options.maxAge}` }
-          })
-        },
-        remove: (name: string) => {
-          request.cookies.set(name, "")
-          res = NextResponse.next({
-            headers: { "Set-Cookie": `${name}=;Path=/;Max-Age=0` }
-          })
-        },
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabasePublishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  // Allow the app shell to build and run before Supabase is configured.
+  // Authentication enforcement is intentionally handled in the auth phase.
+  if (!supabaseUrl || !supabasePublishableKey) {
+    return response;
+  }
+
+  const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
       },
-    }
-  )
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => {
+          request.cookies.set(name, value);
+        });
 
-  // Refresh session
-  await supabase.auth.getSession()
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => {
+          response.cookies.set(name, value, options);
+        });
+      },
+    },
+  });
 
-  return res
+  // Refresh the auth token when present. Route authorization is a separate step.
+  await supabase.auth.getClaims();
+
+  return response;
 }
 
 export const config = {
@@ -43,4 +45,4 @@ export const config = {
     "/create/:path*",
     "/auth/:path*",
   ],
-}
+};

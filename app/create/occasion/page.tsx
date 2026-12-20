@@ -1,78 +1,76 @@
-import { supabaseClient } from "@/lib/supabaseClient"
-import { Input } from "@//components/ui/input"
-import { Button } from "@//components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@//components/ui/select"
-import { useState } from "react"
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 
 export default function CreateOccasion() {
-  const [occasion, setOccasion] = useState<string>("wedding")
-  const [title, setTitle] = useState<string>("")
-  const [error, setError] = useState<string | null>(null)
+  const [occasion, setOccasion] = useState("wedding");
+  const [title, setTitle] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async () => {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (!title.trim()) {
-      setError("Invitation title is required")
-      return
+      setError("Invitation title is required");
+      return;
     }
 
-    const { error } = await supabaseClient
-      .from("occasions")
-      .insert({ title, occasion_type: occasion, slug: title.toLowerCase().replace(/\s+/g, "-"), status: "draft" })
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      const { error: insertError } = await getSupabaseBrowserClient()
+        .from("occasions")
+        .insert({
+          title: title.trim(),
+          occasion_type: occasion,
+          slug: title.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+          status: "draft",
+        });
 
-    if (error) {
-      setError(error.message)
-      return
+      if (insertError) throw insertError;
+      window.location.href = "/create/theme";
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to save the occasion.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    // Navigate to theme selection
-    // In real app, use router.push
-    window.location.href = "/create/theme"
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto">
-        <h2 className="text-3xl font-bold text-plum mb-6">Select Occasion</h2>
-        
-        {error && <p className="text-red-600 mb-4">{error}</p>}
-        
+    <main className="min-h-screen bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl">
+        <h1 className="mb-6 text-3xl font-bold text-plum">Select Occasion</h1>
+        {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
         <form onSubmit={handleSubmit} className="space-y-6">
-          <Select onValueChange={setOccasion} defaultValue="wedding">
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="wedding">Wedding</SelectItem>
-              <SelectItem value="birthday">Birthday</SelectItem>
-              <SelectItem value="graduation">Graduation</SelectItem>
-              <SelectItem value="engagement">Engagement/Anniversary</SelectItem>
-              <SelectItem value="baby-shower">Baby Shower</SelectItem>
-              <SelectItem value="housewarming">Housewarming/Reunion</SelectItem>
-              <SelectItem value="christmas">Christmas</SelectItem>
-              <SelectItem value="halloween">Halloween</SelectItem>
-              <SelectItem value="eid">Eid</SelectItem>
-              <SelectItem value="diwali">Diwali</SelectItem>
-              <SelectItem value="new-year">New Year</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <div>
-            <label className="block text-sm font-medium text-plum mb-2">
-              Invitation Title
-            </label>
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter invitation title"
-              required
-            />
-          </div>
-
-          <button type="submit" className="w-full bg-plum text-white font-medium rounded-lg py-3 px-6 hover:bg-champagne hover:text-plum transition-colors">
-            Continue to Theme Selection
+          <label className="block text-sm font-medium text-plum">Occasion type
+            <Select onValueChange={setOccasion} defaultValue="wedding" className="mt-2">
+              <SelectTrigger><SelectValue placeholder="Choose an occasion" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="wedding">Wedding</SelectItem>
+                <SelectItem value="birthday">Birthday</SelectItem>
+                <SelectItem value="graduation">Graduation</SelectItem>
+                <SelectItem value="engagement">Engagement / Anniversary</SelectItem>
+                <SelectItem value="baby-shower">Baby Shower</SelectItem>
+                <SelectItem value="housewarming">Housewarming / Reunion</SelectItem>
+                <SelectItem value="christmas">Christmas</SelectItem>
+                <SelectItem value="halloween">Halloween</SelectItem>
+                <SelectItem value="eid">Eid</SelectItem>
+                <SelectItem value="diwali">Diwali</SelectItem>
+                <SelectItem value="new-year">New Year</SelectItem>
+              </SelectContent>
+            </Select>
+          </label>
+          <label className="block text-sm font-medium text-plum">Invitation title
+            <Input className="mt-2 w-full" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Enter invitation title" required />
+          </label>
+          <button disabled={isSubmitting} type="submit" className="w-full rounded-lg bg-plum px-6 py-3 font-medium text-white transition-colors hover:bg-champagne hover:text-plum disabled:cursor-not-allowed disabled:opacity-60">
+            {isSubmitting ? "Saving…" : "Continue to Theme Selection"}
           </button>
         </form>
       </div>
     </main>
-  )
+  );
 }

@@ -1,17 +1,5 @@
-// Next.js global type definitions
-// https://nextjs.org/docs/basic-features/type-safety
+/// <reference types="next" />
+/// <reference types="next/image-types/global" />
 
-declare const __NEXT_MANIFEST_PUBLIC_PATH__: string;
-
-interface ImportMetaEnv {
-  readonly NEXT_PUBLIC_SUPABASE_URL: string;
-  readonly NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: string;
-  // Add other env vars here
-  readonly NODE_ENV: string;
-  readonly NEXT_PUBLIC_URL?: string;
-}
-
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
-  // ...
-}
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
