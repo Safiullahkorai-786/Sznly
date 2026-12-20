@@ -51,10 +51,10 @@ If a critical feature used by Sznly is incompatible, use the documented OpenNext
 
 - Worker: `sznly`
 - Worker URL: `https://sznly.safiullahkorai600.workers.dev`
-- Latest deployed Worker version: `4aef612e-9931-4f9f-96de-c781e7dce27e`
+- Latest deployed Worker version: `b89bf603-d911-4bc2-baa2-1d879d3a5857`
 - Source commit deployed: `452822a3a18c12782e352e89435b85c00f0535d9`
 - Deployment command: `npx cf deploy --force`
-- Worker build succeeded, static assets were uploaded, and Cloudflare reported a 33 ms startup time.
+- Worker build succeeded, static assets were uploaded, and Cloudflare reported a 30 ms startup time on the latest deployment.
 - Worker Route: `sznly.safiullahkorai.com/*` -> `sznly` (route ID `a71d001de7194770abbcf31e716cd0cd`).
 - Both the `workers.dev` hostname and `https://sznly.safiullahkorai.com` returned the expected homepage in GitHub Actions.
 - Additional live checks passed for the homepage, a static asset, the login page, and the protected `/create` redirect.
