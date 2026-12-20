@@ -42,7 +42,7 @@ export default function Dashboard() {
       <div className="mx-auto max-w-7xl">
         <header className="mb-8 flex items-start justify-between gap-4">
           <div><h1 className="text-3xl font-bold text-plum">Dashboard</h1><p className="text-taupe">Your invitations and guest responses</p></div>
-          <form action="/auth/signout" method="post"><button type="submit" className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-white">Sign out</button></form>
+          <nav className="flex flex-wrap gap-2"><a href="/dashboard/referrals" className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-plum">Referrals & rewards</a><a href="/dashboard/billing" className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-plum">Plans & billing</a></nav><form action="/auth/signout" method="post"><button type="submit" className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-white">Sign out</button></form>
         </header>
         {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
         {!error && invitations.length === 0 && <p className="py-12 text-center text-taupe">No invitations yet. <a href="/create" className="font-medium text-plum">Create your first invitation</a>.</p>}
