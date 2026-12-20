@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type CSSProperties } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Gift, MapPin, MoonStar, Music2, Plane, PartyPopper, BookHeart, Snowflake } from "lucide-react";
 
 export type ExperienceEvent = {
@@ -54,7 +54,6 @@ export function InvitationExperience(props: Props) {
   const [opened, setOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
   const [pull, setPull] = useState(0);
-  const [muted, setMuted] = useState(true);
   const [seconds, setSeconds] = useState<number | null>(null);
   const drag = useRef<{ y: number; value: number } | null>(null);
   const first = events[0];
@@ -96,7 +95,7 @@ export function InvitationExperience(props: Props) {
     "--sx-primary": palette.primary, "--sx-accent": palette.accent,
     "--sx-background": palette.background, "--sx-foreground": palette.foreground,
     "--sx-cover": palette.cover, "--sx-cover-ink": palette.coverInk,
-  } as React.CSSProperties;
+  } as CSSProperties;
 
   return (
     <div className={"sznly-experience " + (mode === "preview" ? "is-preview" : "is-published")} data-occasion={occasion} data-theme={themeId} style={style}>
@@ -168,7 +167,6 @@ export function InvitationExperience(props: Props) {
         <footer className="sx-footer"><span>✦</span><p>{copy.note}</p><small>MADE WITH LOVE · <b>sznly.</b></small>{slug && <span className="sx-footer-slug">INVITATION · {slug}</span>}</footer>
       </div>
       <div className="sx-experience-end" aria-hidden="true">Made with sznly.</div>
-      <button type="button" className={"sx-audio-toggle " + (opened ? "is-visible" : "")} onClick={() => setMuted((value) => !value)} aria-pressed={muted} aria-label={muted ? "Sound is off" : "Sound is on"}><Music2 size={17} /><span>{muted ? "Sound off" : "Sound on"}</span></button>
     </div>
   );
 }
