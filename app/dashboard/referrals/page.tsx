@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 
 type Referral = { id: string; status: string; attributed_at: string; qualified_at: string | null };
@@ -32,7 +32,7 @@ export default function ReferralsPage() {
 
   useEffect(() => { load().catch((cause) => setError(cause instanceof Error ? cause.message : "Unable to load referrals.")); }, [load]);
 
-  async function claim(event: React.FormEvent<HTMLFormElement>) {
+  async function claim(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setMessage("");
     try {
       const response = await fetch("/api/referral", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: claimCode }) });
