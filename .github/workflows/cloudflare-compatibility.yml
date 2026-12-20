@@ -4,7 +4,7 @@ on:
   push:
     branches: [feat/phase-5-cloudflare-workers]
   pull_request:
-    branches: [feat/phase-5-safepay-subscriptions]
+    branches: [feat/phase-5-safepay-subscriptions, feat/phase-5-cloudflare-workers]
 
 permissions:
   contents: write
@@ -53,7 +53,7 @@ jobs:
             cat /tmp/sznly-worker.log
             exit 1
           fi
-          grep -q "Make every moment an occasion" /tmp/sznly-homepage.html
+          grep -q "Some moments deserve more than an envelope." /tmp/sznly-homepage.html
       - name: Smoke-test the deployed Workers hostname and requested domain
         if: github.event_name == 'push'
         shell: bash
@@ -65,7 +65,7 @@ jobs:
             passed=false
             for attempt in $(seq 1 30); do
               if curl --connect-timeout 5 --max-time 10 --fail --silent "$worker_url" -o /tmp/sznly-deployed.html; then
-                if grep -q "Make every moment an occasion" /tmp/sznly-deployed.html; then
+                if grep -q "Some moments deserve more than an envelope." /tmp/sznly-deployed.html; then
                   passed=true
                   break
                 fi

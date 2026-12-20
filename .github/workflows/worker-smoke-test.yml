@@ -24,7 +24,7 @@ jobs:
             status=""
             for attempt in $(seq 1 30); do
               status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --output /tmp/sznly-home.html --write-out "%{http_code}" "$url/" || true)
-              if [ "$status" = "200" ] && grep -q "Make every moment an occasion" /tmp/sznly-home.html; then
+              if [ "$status" = "200" ] && grep -q "Some moments deserve more than an envelope." /tmp/sznly-home.html; then
                 break
               fi
               sleep 2
@@ -32,7 +32,7 @@ jobs:
             echo "Homepage HTTP status: $status"
             test "$status" = "200"
             grep -q "Make every moment an occasion" /tmp/sznly-home.html
-            grep -q "Create Invitation" /tmp/sznly-home.html
+            grep -q "Create your invitation" /tmp/sznly-home.html
 
             curl --fail --silent --show-error "$url/brand/sznly-logo-primary.svg" -o /tmp/sznly-logo.svg
             grep -q "<svg" /tmp/sznly-logo.svg
