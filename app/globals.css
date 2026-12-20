@@ -364,8 +364,7 @@ button, input, select, textarea { font: inherit; }
 .sznly-wedding-name-reveal.is-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
 .sznly-wedding-name-reveal:focus { outline: none; }
 .sznly-wedding-eyebrow { color: #d9bca7; font-size: .62rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; }
-.sznly-wedding-names { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem .75rem; margin: 1rem 0 0; font-family: Georgia,"Times New Roman",serif; font-size: clamp(2rem,7vw,4.4rem); font-weight: 400; line-height: 1.05; overflow-wrap: anywhere; }
-.sznly-wedding-ampersand { color: #d9bca7; font-size: .72em; font-style: italic; }
+.sznly-wedding-names { display: block; margin: 1rem 0 0; font-family: Georgia,"Times New Roman",serif; font-size: clamp(2rem,7vw,4.4rem); font-weight: 400; line-height: 1.05; overflow-wrap: anywhere; }
 .sznly-wedding-welcome { max-width: 38rem; margin: 1.35rem auto 0; color: rgba(247,242,236,.78); font-size: .94rem; line-height: 1.8; }
 .sznly-wedding-date-card { position: relative; width: min(100%, 450px); min-height: 220px; margin: 2.5rem auto 0; padding: 1.8rem 1.5rem 1.5rem; overflow: hidden; border: 1px solid rgba(217,188,167,.42); border-radius: 4px; background: linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025)); box-shadow: 0 18px 50px rgba(0,0,0,.14), inset 0 0 0 5px rgba(217,188,167,.045); }
 .sznly-wedding-date-card::before, .sznly-wedding-date-card::after { position: absolute; width: 42px; height: 42px; border-color: rgba(217,188,167,.5); border-style: solid; content: ""; }
