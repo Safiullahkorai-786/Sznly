@@ -24,7 +24,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Webhook endpoint is not configured." }, { status: 503 });
   }
 
+  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declaredLength) && declaredLength > 1024 * 1024) {
+    return NextResponse.json({ error: "Webhook payload is too large." }, { status: 413 });
+  }
   const rawBody = await request.text();
+  if (Buffer.byteLength(rawBody, "utf8") > 1024 * 1024) {
+    return NextResponse.json({ error: "Webhook payload is too large." }, { status: 413 });
+  }
   const signature = request.headers.get("x-sfpy-signature") ?? "";
   if (!validSignature(rawBody, signature, secret)) {
     return NextResponse.json({ error: "Invalid webhook signature." }, { status: 401 });
