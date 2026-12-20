@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, BookHeart, CalendarDays, Check, ChevronRight, Copy,
-  Crown, Gift, ImagePlus, MoonStar, Music2, PartyPopper, Plane,
+  Gift, ImagePlus, MoonStar, PartyPopper, Plane,
   Plus, Save, Sparkles, Snowflake, Trash2, Upload, WandSparkles
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
