@@ -390,7 +390,45 @@ export default function SznlyStudioPage() {
         </div>
       </header>
 
-      {view === "dashboard" ? (
+      {view === "home" ? (
+        <section className="studio-home">
+          <div className="studio-home-hero">
+            <div className="studio-home-copy">
+              <p className="studio-overline">THE ART OF INVITING</p>
+              <h1>Make every moment an <em>occasion.</em></h1>
+              <p>Build an invitation that feels like the beginning of the celebration. Choose a moment, add your details, and share one beautiful link.</p>
+              <div className="studio-home-actions">
+                <button type="button" className="studio-primary-button" onClick={startNew}><Sparkles size={16} /> Create an invitation <ArrowRight size={16} /></button>
+                <button type="button" className="studio-home-secondary" onClick={() => setHomeBookOpen((value) => !value)}>{homeBookOpen ? "Close example" : "See an example"} <ChevronRight size={15} /></button>
+              </div>
+              <div className="studio-home-proof"><span><Check size={13} /> Live preview</span><span><Check size={13} /> Made for mobile</span><span><Check size={13} /> One shareable link</span></div>
+            </div>
+            <div className="studio-home-art">
+              <span className="studio-home-orbit studio-home-orbit-one" /><span className="studio-home-orbit studio-home-orbit-two" />
+              <button type="button" className={"studio-home-book " + (homeBookOpen ? "is-open" : "")} onClick={() => setHomeBookOpen((value) => !value)} aria-expanded={homeBookOpen} aria-label="Open sample Sznly invitation">
+                <span className="studio-home-book-pages"><Sparkles size={25} /><small>A NEW CHAPTER</small><strong>Made to<br />be remembered</strong><i>✦</i></span>
+                <span className="studio-home-book-cover"><span className="studio-home-book-emblem"><BookHeart size={28} /></span><strong>sznly.</strong><small>AN INVITATION TO REMEMBER</small><i>Tap to open</i></span>
+              </button>
+              <span className="studio-home-art-caption">A little anticipation. A lovely reveal.</span>
+            </div>
+          </div>
+          <div className="studio-home-section-heading">
+            <div><p className="studio-overline">BEGIN WITH THE MOMENT</p><h2>What are we celebrating?</h2><p>Every occasion has its own personality and opening experience.</p></div>
+            <button type="button" onClick={startNew}>Explore all designs <ArrowRight size={15} /></button>
+          </div>
+          <div className="studio-home-occasion-grid">
+            {occasionOptions.map((item) => { const Icon = item.Icon; return <button type="button" key={item.id} onClick={() => { startNew(); setOccasion(item.id); }} className={"studio-home-occasion studio-home-" + item.accent}><span><Icon size={23} strokeWidth={1.45} /></span><strong>{item.name}</strong><small>{item.description}</small><i><ArrowRight size={15} /></i></button>; })}
+          </div>
+          <div className="studio-home-bottom">
+            <div><p className="studio-overline">THREE SIMPLE STEPS</p><h2>From a little idea<br />to a lovely invitation.</h2></div>
+            <div className="studio-home-how">
+              <article><span>01</span><strong>Choose</strong><p>Start with your occasion and find a theme that feels right.</p></article>
+              <article><span>02</span><strong>Personalise</strong><p>Add names, dates, venues, programme, photos, and music.</p></article>
+              <article><span>03</span><strong>Share</strong><p>Publish your invitation and send one link to everyone.</p></article>
+            </div>
+          </div>
+        </section>
+      ) : view === "dashboard" ? (
         <section className="studio-dashboard">
           <div className="studio-page-heading">
             <div><p className="studio-overline">YOUR CREATIVE SPACE</p><h1>Your invitations, <em>beautifully</em> in one place.</h1><p className="studio-subtitle">Pick up where you left off, or start something worth sharing.</p></div>
