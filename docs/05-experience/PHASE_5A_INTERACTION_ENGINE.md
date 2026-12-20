@@ -5,7 +5,7 @@ Create the reusable interaction foundation for Sznly's mobile-first invitation m
 
 ## Included primitives
 - **BookOpening** — accessible tap/keyboard-operated 3D hardcover book with a reveal slot and optional ambient petals.
-- **GestureSurface** — pointer-based directional gestures for future tassel, ribbon, tear-ticket and swipe mechanics. It does not capture page scrolling pre-emptively.
+- **GestureSurface** — axis-aware pointer gestures for future tassel, ribbon, tear-ticket and swipe mechanics. Horizontal mode preserves vertical page scrolling; vertical pull mode is intended for a dedicated handle; `both` is an explicit opt-in that captures both axes.
 - **ParticleLayer** — lightweight canvas ambience with petals, snow, confetti and sparkles; pauses outside the viewport and respects reduced-motion preferences.
 - **ScrollReveal** — progressive scroll reveal with an IntersectionObserver fallback.
 - Shared CSS choreography for perspective, depth, paper surfaces and reduced-motion fallbacks.
@@ -14,7 +14,7 @@ Create the reusable interaction foundation for Sznly's mobile-first invitation m
 1. Occasion mechanics compose these primitives; they do not duplicate the rendering engine.
 2. Invitation content and theme tokens remain data-driven.
 3. Optional content sections render only when their data exists or the creator explicitly enables them.
-4. Every gesture must have a tap/keyboard alternative in its consuming experience.
+4. Every gesture must have a tap/keyboard alternative in its consuming experience. The gesture primitive itself only reports pointer intent; it must not masquerade as an inaccessible button.
 5. The engine must not autoplay audio, trap vertical scrolling, or require animation to access invitation content.
 6. The current public invitation route and Supabase query/RSVP behavior remain unchanged in this foundation slice.
 
@@ -29,4 +29,6 @@ Create the reusable interaction foundation for Sznly's mobile-first invitation m
 - Production build and Cloudflare compatibility build.
 - Manual mobile touch, desktop mouse, keyboard and reduced-motion checks.
 - Verify canvas animation pauses out of view and cleans up observers/frames.
+- Verify horizontal gestures leave vertical page scrolling intact and dedicated vertical handles can track pull progress.
+- Verify book focus moves into the reveal after opening and returns to the cover after closing.
 - Verify the public invitation route still uses its existing data query and RSVP form.
