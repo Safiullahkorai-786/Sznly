@@ -107,7 +107,7 @@ export default function CreateTheme() {
           </div>
 
           <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-[#8b8184]">You can preview your invitation before sharing it.</p>
+            <p className="text-xs text-[#8b8184]">You can update your invitation details later from your dashboard.</p>
             <button disabled={isSubmitting} type="button" onClick={handleSubmit} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#211827] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#392b3a] disabled:cursor-not-allowed disabled:opacity-50">
               {isSubmitting ? "Preparing your invitation…" : "Continue to editor"} <ArrowRight size={16} />
             </button>
