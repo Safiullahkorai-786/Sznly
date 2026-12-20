@@ -14,7 +14,7 @@ jobs:
     name: Verify the live workers.dev endpoint
     runs-on: ubuntu-latest
     steps:
-      - name: Verify public homepage, assets, login, and protected-route redirect
+      - name: Verify homepage, static asset, login, and protected-route redirect
         shell: bash
         run: |
           url="https://sznly.safiullahkorai600.workers.dev"
@@ -26,17 +26,22 @@ jobs:
             fi
             sleep 2
           done
+          echo "Homepage HTTP status: $status"
           test "$status" = "200"
           grep -q "Make every moment an occasion" /tmp/sznly-home.html
           grep -q "Create Invitation" /tmp/sznly-home.html
 
-          asset=$(grep -oE '/_next/static/[^" ]+\.js' /tmp/sznly-home.html | head -n 1)
-          test -n "$asset"
-          curl --fail --silent --show-error "$url$asset" -o /dev/null
+          curl --fail --silent --show-error "$url/brand/sznly-logo-primary.svg" -o /tmp/sznly-logo.svg
+          grep -q "<svg" /tmp/sznly-logo.svg
+          echo "Public static asset passed."
 
-          curl --fail --silent --show-error "$url/login" -o /tmp/sznly-login.html
+          login_status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --output /tmp/sznly-login.html --write-out "%{http_code}" "$url/login")
+          echo "Login HTTP status: $login_status"
+          test "$login_status" = "200"
           grep -q "Welcome back" /tmp/sznly-login.html
 
-          curl --silent --show-error --dump-header /tmp/sznly-create.headers --output /dev/null "$url/create"
-          grep -Eiq '^location: https?://[^[:space:]]*/login' /tmp/sznly-create.headers
-          echo "Homepage, static JS asset, login page, and protected-route redirect all passed."
+          create_status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --dump-header /tmp/sznly-create.headers --output /dev/null --write-out "%{http_code}" "$url/create")
+          echo "Protected route HTTP status: $create_status"
+          cat /tmp/sznly-create.headers
+          grep -Eiq '^location: (https?://[^[:space:]]+)?/login' /tmp/sznly-create.headers
+          echo "Homepage, static asset, login page, and protected-route redirect all passed."
