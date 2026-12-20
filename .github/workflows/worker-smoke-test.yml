@@ -1,0 +1,32 @@
+name: Deployed Worker smoke test
+
+on:
+  push:
+    branches: [feat/phase-5-cloudflare-workers]
+  pull_request:
+    branches: [feat/phase-5-safepay-subscriptions]
+
+permissions:
+  contents: read
+
+jobs:
+  deployed-worker:
+    name: Verify the live workers.dev endpoint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for deployed homepage
+        shell: bash
+        run: |
+          url="https://sznly.safiullahkorai600.workers.dev"
+          status=""
+          for attempt in $(seq 1 30); do
+            status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --output /tmp/sznly-home.html --write-out "%{http_code}" "$url" || true)
+            if [ "$status" = "200" ] && grep -q "Make every moment an occasion" /tmp/sznly-home.html; then
+              break
+            fi
+            sleep 2
+          done
+          test "$status" = "200"
+          grep -q "Make every moment an occasion" /tmp/sznly-home.html
+          grep -q "Create Invitation" /tmp/sznly-home.html
+          echo "Sznly Worker returned HTTP 200 and rendered the expected homepage."
