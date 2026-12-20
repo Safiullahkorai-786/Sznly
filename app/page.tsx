@@ -26,7 +26,10 @@ export default function Homepage() {
             <Link href="/create" className="font-medium text-taupe transition-colors hover:text-plum">Create Invitation</Link>
             <Link href="#features" className="font-medium text-taupe transition-colors hover:text-plum">Features</Link>
           </div>
-          <Button type="button" variant="outline" size="sm" onClick={handleSubscribe} className="hidden text-plum hover:bg-plum hover:text-white md:block">Get Started</Button>
+          <div className="flex items-center gap-4">
+            <Link href="/login" className="text-sm font-medium text-plum transition-colors hover:text-taupe">Sign in</Link>
+            <Button type="button" variant="outline" size="sm" onClick={handleSubscribe} className="hidden text-plum hover:bg-plum hover:text-white md:block">Get Started</Button>
+          </div>
         </div>
       </nav>
 
