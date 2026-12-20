@@ -2,14 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, BookHeart, CalendarDays, Check, ChevronRight, Copy,
-  Crown, Gift, ImagePlus, MapPin, MoonStar, Music2, PartyPopper, Plane,
+  Crown, Gift, ImagePlus, MoonStar, Music2, PartyPopper, Plane,
   Plus, Save, Sparkles, Snowflake, Trash2, Upload, WandSparkles
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 import { InvitationMediaManager } from "@/components/invitations/media-manager";
+import { InvitationExperience, type ExperienceEvent, type ExperienceMedia } from "@/components/invitations/experience/invitation-experience";
 
 type OccasionId = "wedding" | "birthday" | "christmas" | "halloween" | "farewell" | "celebration";
 type EventDraft = {
@@ -125,17 +126,10 @@ export default function SznlyStudioPage() {
   const [welcome, setWelcome] = useState("With joy in our hearts, we invite you to celebrate this special moment with us.");
   const [rsvpEnabled, setRsvpEnabled] = useState(true);
   const [events, setEvents] = useState<EventDraft[]>([newEvent(0)]);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [dateRevealed, setDateRevealed] = useState(false);
-  const [tasselOffset, setTasselOffset] = useState(0);
-  const dragStart = useRef<number | null>(null);
+  const [previewKey, setPreviewKey] = useState(0);
+  const [previewMedia, setPreviewMedia] = useState<ExperienceMedia[]>([]);
   const [shareUrl, setShareUrl] = useState("");
 
-  const selectedOccasion = useMemo(() => occasionOptions.find((item) => item.id === occasion) ?? occasionOptions[0], [occasion]);
-  const selectedTheme = useMemo(() => themeOptions.find((item) => item.id === theme) ?? themeOptions[0], [theme]);
-  const firstEvent = events[0];
-  const previewName = partnerName.trim() || title.trim() || "Your names";
-  const formattedDate = humanDate(firstEvent?.startsAt || "", firstEvent?.timeZone || localTimeZone());
 
   const refreshInvitations = useCallback(async (ownerId: string) => {
     const supabase = getSupabaseBrowserClient();
@@ -146,6 +140,23 @@ export default function SznlyStudioPage() {
       .order("created_at", { ascending: false });
     if (queryError) throw queryError;
     setInvitations((data ?? []) as InvitationCard[]);
+  }, []);
+
+  const refreshPreviewMedia = useCallback(async (id: string) => {
+    const supabase = getSupabaseBrowserClient();
+    const { data, error } = await supabase.from("invitation_media")
+      .select("id,storage_path,media_type,alt_text,sort_order")
+      .eq("invitation_id", id).order("sort_order", { ascending: true });
+    if (error) throw error;
+    const signed = await Promise.all((data ?? []).map(async (item) => {
+      const { data: file, error: signError } = await supabase.storage.from("invitation-media")
+        .createSignedUrl(item.storage_path, 60 * 60);
+      return signError || !file?.signedUrl ? null : {
+        id: item.id, media_type: item.media_type as ExperienceMedia["media_type"],
+        url: file.signedUrl, alt_text: item.alt_text,
+      };
+    }));
+    setPreviewMedia(signed.filter((item): item is NonNullable<typeof item> => item !== null));
   }, []);
 
   const loadInvitation = useCallback(async (id: string, ownerId: string) => {
@@ -179,13 +190,12 @@ export default function SznlyStudioPage() {
       description: item.description ?? "", sortOrder: item.sort_order,
     })).concat(rows?.length ? [] : [newEvent(0)]));
     setShareUrl(invitation.status === "published" ? window.location.origin + "/invite/" + invitation.slug : "");
-    setPreviewOpen(false);
-    setDateRevealed(false);
+    await refreshPreviewMedia(id);
     setView("create");
     setStep(0);
     setError("");
     setNotice("Invitation loaded. Your edits will be saved to your Sznly account.");
-  }, []);
+  }, [refreshPreviewMedia]);
 
   useEffect(() => {
     let active = true;
@@ -231,18 +241,12 @@ export default function SznlyStudioPage() {
     return () => { active = false; };
   }, [loadInvitation, refreshInvitations]);
 
-  useEffect(() => {
-    setPreviewOpen(false);
-    setDateRevealed(false);
-    setTasselOffset(0);
-  }, [occasion, theme]);
-
   const startNew = () => {
     setInvitationId(null); setOccasionId(null); setSlug(""); setSavedStatus("draft");
     setOccasion("wedding"); setTheme("rosewater-romance"); setTitle(""); setPartnerName("");
     setWelcome("With joy in our hearts, we invite you to celebrate this special moment with us.");
     setRsvpEnabled(true); setEvents([newEvent(0)]); setShareUrl(""); setStep(0);
-    setPreviewOpen(false); setDateRevealed(false); setError(""); setNotice("");
+    setPreviewKey((value) => value + 1); setPreviewMedia([]); setError(""); setNotice("");
     setView("create");
   };
 
@@ -382,7 +386,7 @@ export default function SznlyStudioPage() {
       setPartnerName("Avery & Jordan");
       setWelcome("With our families, we would be delighted to have you with us as we begin this new chapter together.");
       setEvents([{ ...newEvent(0), title: "Wedding Ceremony", startsAt: "2027-05-15T17:00", timeZone: "Asia/Karachi", venue: "The Grand Garden Hall", address: "12 Rosewood Lane, Springfield", dressCode: "Ivory & gold" }]);
-      setView("create"); setStep(0); setPreviewOpen(false); setDateRevealed(false);
+      setView("create"); setStep(0); setPreviewKey((value) => value + 1); setPreviewMedia([]);
       setNotice("Sample invitation loaded. Preview mode does not save changes.");
       return;
     }
@@ -393,8 +397,6 @@ export default function SznlyStudioPage() {
     finally { setLoading(false); }
   };
 
-  const previewDate = (() => { if (!firstEvent?.startsAt) return ""; try { return humanDate(utcValue(firstEvent.startsAt, firstEvent.timeZone), firstEvent.timeZone); } catch { return "Check the date and time zone"; } })();
-  const CoverIcon = selectedOccasion.Icon;
 
   if (loading) {
     return <main className="studio-shell"><div className="studio-loading"><span className="studio-spinner" /><p>Preparing your studio…</p></div></main>;
@@ -619,36 +621,29 @@ export default function SznlyStudioPage() {
             </div>
 
             <aside className="studio-preview-column">
-              <div className="studio-preview-heading"><div><span className="studio-live-dot" /> LIVE PREVIEW</div><button type="button" onClick={() => { setPreviewOpen(false); setDateRevealed(false); }} title="Replay invitation opening"><WandSparkles size={15} /> Replay</button></div>
-              <div className="studio-phone" data-theme={selectedTheme.palette} data-occasion={occasion}>
-                <div className={"studio-phone-screen " + (previewOpen ? "is-open" : "")}>
-                  <div className="studio-phone-status"><span>9:41</span><span>● ● ●</span></div>
-                  <div className="studio-preview-particles" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
-                  <div className="studio-preview-cover-wrap">
-                    <button type="button" className="studio-preview-cover" onClick={() => setPreviewOpen(true)} aria-label="Open live invitation preview" aria-expanded={previewOpen}>
-                      <span className="studio-cover-frame">
-                        <span className="studio-cover-emblem"><CoverIcon size={34} strokeWidth={1.2} /></span>
-                        <span className="studio-cover-brand">sznly.</span>
-                        <span className="studio-cover-rule" />
-                        <span className="studio-cover-title">{title || selectedOccasion.name + " invitation"}</span>
-                        <span className="studio-cover-prompt">Tap to open</span>
-                      </span>
-                    </button>
-                    <span className="studio-preview-page" aria-hidden="true"><Sparkles size={22} /></span>
-                  </div>
-                  <div className="studio-preview-reveal">
-                    <span className="studio-preview-eyebrow">{title || "YOU ARE INVITED"}</span>
-                    <h2>{previewName}</h2>
-                    <p>{welcome || "Your personal invitation message will appear here."}</p>
-                    {firstEvent?.startsAt && <div className="studio-preview-date"><small>SAVE THE DATE</small><strong>{dateRevealed ? previewDate : "A date awaits your touch"}</strong>{!dateRevealed && <button type="button" onClick={() => setDateRevealed(true)} onPointerDown={(event: PointerEvent<HTMLButtonElement>) => { dragStart.current = event.clientY; }} onPointerMove={(event: PointerEvent<HTMLButtonElement>) => { if (dragStart.current !== null) setTasselOffset(Math.max(0, Math.min(34, event.clientY - dragStart.current))); }} onPointerUp={(event: PointerEvent<HTMLButtonElement>) => { if (dragStart.current !== null && event.clientY - dragStart.current > 12) setDateRevealed(true); dragStart.current = null; setTasselOffset(0); }} onPointerCancel={() => { dragStart.current = null; setTasselOffset(0); }} style={{ transform: "translateY(" + tasselOffset + "px)" }} className="studio-preview-tassel" aria-label="Pull or tap to reveal the date"><i /><i /><i /></button>}</div>}
-                    {firstEvent?.venue && <div className="studio-preview-venue"><MapPin size={13} /><span>{firstEvent.venue}</span></div>}
-                    <span className="studio-preview-footer">MADE WITH LOVE · SZNLY</span>
-                  </div>
-                  {!previewOpen && <button type="button" className="studio-preview-open-hint" onClick={() => setPreviewOpen(true)}>Tap the cover to preview <ChevronRight size={13} /></button>}
-                </div>
+              <div className="studio-preview-heading"><div><span className="studio-live-dot" /> LIVE GUEST EXPERIENCE</div><button type="button" onClick={() => setPreviewKey((value) => value + 1)} title="Replay invitation opening"><WandSparkles size={15} /> Replay</button></div>
+              <div className="studio-phone">
+                <InvitationExperience
+                  key={previewKey}
+                  mode="preview"
+                  occasionType={occasion}
+                  occasionTitle={occasionOptions.find((item) => item.id === occasion)?.name}
+                  themeId={theme}
+                  title={title || "Your invitation"}
+                  partnerName={partnerName}
+                  welcomeMessage={welcome}
+                  events={events.flatMap((item): ExperienceEvent[] => {
+                    if (!item.title.trim() || !item.startsAt) return [];
+                    try {
+                      return [{ id: item.id, title: item.title, starts_at: utcValue(item.startsAt, item.timeZone || localTimeZone()), iana_timezone: item.timeZone || localTimeZone(), venue: item.venue, address: item.address, dress_code: item.dressCode, description: item.description }];
+                    } catch { return []; }
+                  })}
+                  media={previewMedia}
+                  rsvpEnabled={rsvpEnabled}
+                />
               </div>
-              <div className="studio-preview-caption"><span><Sparkles size={14} /> Updates as you type</span><span>Guest view · Mobile</span></div>
-              <div className="studio-preview-note"><strong>Design note</strong><p>This preview updates from your editor fields and demonstrates the opening interaction. Your published page is generated from the saved invitation, event details, and uploaded media; the full occasion-specific guest choreography is a separate renderer upgrade.</p></div>
+              <div className="studio-preview-caption"><span><Sparkles size={14} /> The same renderer guests receive</span><span>Scrollable · Mobile</span></div>
+              <div className="studio-preview-note"><strong>One experience, from preview to publish</strong><p>What you see here is the same invitation renderer used by the public share link. Your selected theme, occasion opening, schedule, message, and uploaded media carry through when you publish.</p></div>
             </aside>
           </div>
         </section>
