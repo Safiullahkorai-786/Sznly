@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import {
   ArrowRight,
@@ -191,17 +189,20 @@ export default function Homepage() {
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              [CalendarDays, "Event schedule", "Share each function, date, time, and venue in one clear itinerary."],
-              [MapPin, "Venue directions", "Help guests find the celebration with a direct map link."],
-              [Users, "Guest responses", "Collect RSVPs and keep responses organised in your dashboard."],
-              [Music2, "Personal touches", "Add photos and optional music to make the invitation yours."],
-            ].map(([Icon, title, description]) => (
-              <article key={title as string} className="rounded-2xl border border-[#eae2db] bg-white p-6 shadow-sm shadow-[#211827]/[0.02]">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f4ebe5] text-[#805d63]"><Icon size={19} aria-hidden="true" /></span>
-                <h3 className="mt-5 font-semibold text-[#392b3a]">{title as string}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#81777b]">{description as string}</p>
-              </article>
-            ))}
+              { icon: CalendarDays, title: "Event schedule", description: "Share each function, date, time, and venue in one clear itinerary." },
+              { icon: MapPin, title: "Venue directions", description: "Help guests find the celebration with a direct map link." },
+              { icon: Users, title: "Guest responses", description: "Collect RSVPs and keep responses organised in your dashboard." },
+              { icon: Music2, title: "Personal touches", description: "Add photos and optional music to make the invitation yours." },
+            ].map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <article key={feature.title} className="rounded-2xl border border-[#eae2db] bg-white p-6 shadow-sm shadow-[#211827]/[0.02]">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f4ebe5] text-[#805d63]"><Icon size={19} aria-hidden="true" /></span>
+                  <h3 className="mt-5 font-semibold text-[#392b3a]">{feature.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#81777b]">{feature.description}</p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
