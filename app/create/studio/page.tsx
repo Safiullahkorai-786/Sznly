@@ -410,7 +410,7 @@ export default function SznlyStudioPage() {
       ) : (
         <section className="studio-workspace">
           <div className="studio-workspace-heading">
-            <div><p className="studio-overline">THE SZ NLY STUDIO</p><h1>Make something <em>memorable.</em></h1><p>Every detail, in its place. Your invitation takes shape as you do.</p></div>
+            <div><p className="studio-overline">THE SZNLY STUDIO</p><h1>Make something <em>memorable.</em></h1><p>Every detail, in its place. Your invitation takes shape as you do.</p></div>
             <div className="studio-save-state">{savedStatus === "published" ? <><span className="studio-live-dot" /> Published invitation</> : <><span className="studio-draft-dot" /> {invitationId ? "Draft in progress" : "New invitation"}</>}</div>
           </div>
 
@@ -547,7 +547,7 @@ export default function SznlyStudioPage() {
                     <p>{welcome || "Your personal invitation message will appear here."}</p>
                     {firstEvent?.startsAt && <div className="studio-preview-date"><small>SAVE THE DATE</small><strong>{dateRevealed ? previewDate : "A date awaits your touch"}</strong>{!dateRevealed && <button type="button" onClick={() => setDateRevealed(true)} onPointerDown={(event: PointerEvent<HTMLButtonElement>) => { dragStart.current = event.clientY; }} onPointerMove={(event: PointerEvent<HTMLButtonElement>) => { if (dragStart.current !== null) setTasselOffset(Math.max(0, Math.min(34, event.clientY - dragStart.current))); }} onPointerUp={(event: PointerEvent<HTMLButtonElement>) => { if (dragStart.current !== null && event.clientY - dragStart.current > 12) setDateRevealed(true); dragStart.current = null; setTasselOffset(0); }} onPointerCancel={() => { dragStart.current = null; setTasselOffset(0); }} style={{ transform: "translateY(" + tasselOffset + "px)" }} className="studio-preview-tassel" aria-label="Pull or tap to reveal the date"><i /><i /><i /></button>}</div>}
                     {firstEvent?.venue && <div className="studio-preview-venue"><MapPin size={13} /><span>{firstEvent.venue}</span></div>}
-                    <span className="studio-preview-footer">MADE WITH LOVE · SZ NLY</span>
+                    <span className="studio-preview-footer">MADE WITH LOVE · SZNLY</span>
                   </div>
                   {!previewOpen && <button type="button" className="studio-preview-open-hint" onClick={() => setPreviewOpen(true)}>Tap the cover to preview <ChevronRight size={13} /></button>}
                 </div>
