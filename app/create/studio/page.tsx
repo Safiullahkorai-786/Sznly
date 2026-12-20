@@ -553,7 +553,7 @@ export default function SznlyStudioPage() {
                 </div>
               </div>
               <div className="studio-preview-caption"><span><Sparkles size={14} /> Updates as you type</span><span>Guest view · Mobile</span></div>
-              <div className="studio-preview-note"><strong>Design note</strong><p>This is a live studio preview. Your published guest page uses the selected occasion, theme, saved event details, and uploaded media.</p></div>
+              <div className="studio-preview-note"><strong>Design note</strong><p>This preview updates from your editor fields and demonstrates the opening interaction. Your published page is generated from the saved invitation, event details, and uploaded media; the full occasion-specific guest choreography is a separate renderer upgrade.</p></div>
             </aside>
           </div>
         </section>
