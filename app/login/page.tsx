@@ -88,7 +88,14 @@ export default function LoginPage() {
       });
       if (oauthError) throw oauthError;
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Google sign-in is unavailable.");
+      const message = cause instanceof Error ? cause.message : "";
+      if (/provider is not enabled|unsupported provider/i.test(message)) {
+        setError(
+          "Google sign-in hasn't been enabled for Sznly yet. Email sign-in still works. The project administrator must enable Google in Supabase Authentication and add the Google OAuth Client ID and Secret."
+        );
+      } else {
+        setError(message || "Google sign-in is unavailable. Please try again.");
+      }
       setBusy(false);
     }
   }

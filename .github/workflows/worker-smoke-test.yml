@@ -1,0 +1,55 @@
+name: Deployed Worker smoke test
+
+on:
+  push:
+    branches: [feat/phase-5-cloudflare-workers]
+  pull_request:
+    branches: [feat/phase-5-safepay-subscriptions]
+
+permissions:
+  contents: read
+
+jobs:
+  deployed-worker:
+    name: Verify workers.dev and Sznly custom hostname
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify homepage, static asset, login, and protected-route redirect on both hostnames
+        shell: bash
+        run: |
+          for url in \
+            "https://sznly.safiullahkorai600.workers.dev" \
+            "https://sznly.safiullahkorai.com"; do
+            echo "Checking $url"
+            status=""
+            for attempt in $(seq 1 30); do
+              status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --output /tmp/sznly-home.html --write-out "%{http_code}" "$url/" || true)
+              if [ "$status" = "200" ] && grep -q "Make every moment an occasion" /tmp/sznly-home.html; then
+                break
+              fi
+              sleep 2
+            done
+            echo "Homepage HTTP status: $status"
+            test "$status" = "200"
+            grep -q "Make every moment an occasion" /tmp/sznly-home.html
+            grep -q "Create Invitation" /tmp/sznly-home.html
+
+            curl --fail --silent --show-error "$url/brand/sznly-logo-primary.svg" -o /tmp/sznly-logo.svg
+            grep -q "<svg" /tmp/sznly-logo.svg
+
+            login_status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --output /tmp/sznly-login.html --write-out "%{http_code}" "$url/login")
+            echo "Login HTTP status: $login_status"
+            test "$login_status" = "200"
+            grep -q "Welcome back" /tmp/sznly-login.html
+
+            preview_status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --output /tmp/sznly-wedding-preview.html --write-out "%{http_code}" "$url/preview/wedding-book")
+            echo "Wedding preview HTTP status: $preview_status"
+            test "$preview_status" = "200"
+            grep -q "Wedding book opening" /tmp/sznly-wedding-preview.html
+            grep -q "Sample invitation content" /tmp/sznly-wedding-preview.html
+
+            create_status=$(curl --connect-timeout 3 --max-time 10 --silent --show-error --dump-header /tmp/sznly-create.headers --output /dev/null --write-out "%{http_code}" "$url/create")
+            echo "Protected route HTTP status: $create_status"
+            grep -Eiq '^location: (https?://[^[:space:]]+)?/login' /tmp/sznly-create.headers
+            echo "All public routes passed for $url"
+          done
