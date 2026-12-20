@@ -414,13 +414,14 @@ export default function SznlyStudioPage() {
         </nav>
         <div className="studio-account">
           <span className="studio-account-avatar">{(userEmail[0] || "S").toUpperCase()}</span>
-          <span className="studio-account-email">{userEmail || "Your account"}</span>
-          <form action="/auth/signout" method="post"><button type="submit" aria-label="Sign out" className="studio-signout">Sign out</button></form>
+          <span className="studio-account-email">{demoMode ? "Preview mode" : userEmail || "Your account"}</span>
+          {!demoMode && <form action="/auth/signout" method="post"><button type="submit" aria-label="Sign out" className="studio-signout">Sign out</button></form>}
         </div>
       </header>
 
       {view === "home" ? (
         <section className="studio-home">
+          {demoMode && <p className="studio-alert studio-alert-success" role="status">Public preview mode · explore the Studio and animations. No account data is loaded or saved.</p>}
           {error && <p className="studio-alert studio-alert-error" role="alert">{error}</p>}
           <div className="studio-home-hero">
             <div className="studio-home-copy">
@@ -517,6 +518,7 @@ export default function SznlyStudioPage() {
 
           <div className="studio-editor-grid">
             <div className="studio-editor-column">
+              {demoMode && <p className="studio-alert studio-alert-success" role="status">Preview mode · explore every step and animation. Saving and publishing are disabled.</p>}
               {error && <p className="studio-alert studio-alert-error" role="alert">{error}</p>}
               {notice && <p className="studio-alert studio-alert-success" role="status">{notice}</p>}
 
@@ -601,8 +603,8 @@ export default function SznlyStudioPage() {
                       <p className={events.some((item) => item.title.trim() && item.startsAt) ? "ready" : ""}>{events.some((item) => item.title.trim() && item.startsAt) ? <Check size={15} /> : <span />} At least one event scheduled</p>
                     </div>
                     <div className="studio-publish-actions">
-                      <button type="button" className="studio-secondary-button" onClick={() => void saveInvitation(false)} disabled={saving}><Save size={16} /> {saving ? "Saving…" : "Save draft"}</button>
-                      <button type="button" className="studio-primary-button" onClick={() => void saveInvitation(true)} disabled={saving}><Sparkles size={16} /> {saving ? "Publishing…" : savedStatus === "published" ? "Update invitation" : "Publish invitation"} <ArrowRight size={16} /></button>
+                      <button type="button" className="studio-secondary-button" onClick={() => void saveInvitation(false)} disabled={saving || demoMode}><Save size={16} /> {saving ? "Saving…" : "Save draft"}</button>
+                      <button type="button" className="studio-primary-button" onClick={() => void saveInvitation(true)} disabled={saving || demoMode}><Sparkles size={16} /> {saving ? "Publishing…" : savedStatus === "published" ? "Update invitation" : "Publish invitation"} <ArrowRight size={16} /></button>
                     </div>
                     {shareUrl && <div className="studio-share-box"><div><span className="studio-live-dot" /> Your invitation is live</div><p>{shareUrl}</p><div><button type="button" onClick={() => void copyShareLink()}><Copy size={14} /> Copy link</button><a href={shareUrl} target="_blank" rel="noreferrer">Open invitation <ArrowRight size={14} /></a></div></div>}
                     <p className="studio-publish-footnote">Publishing starts the invitation's 30-day free publication window. Editing an already-published invitation does not reset its expiry.</p>
