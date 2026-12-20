@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 
 type AuthMode = "signin" | "signup";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [mode, setMode] = useState<AuthMode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,6 +16,13 @@ export default function LoginPage() {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reason") === "auth-not-configured") {
+      setError("Sign-in is not configured on this deployment yet. Add the Supabase URL and publishable key to the hosting environment.");
+    } else if (params.get("error")) {
+      setError("We couldn't complete sign-in. Please try again.");
+    }
+
     try {
       getSupabaseBrowserClient().auth.getUser().then(({ data, error: authError }) => {
         if (!authError && data.user) router.replace("/dashboard");
@@ -25,16 +31,6 @@ export default function LoginPage() {
       setError(cause instanceof Error ? cause.message : "Supabase is not configured.");
     }
   }, [router]);
-
-  useEffect(() => {
-    const reason = searchParams.get("reason");
-    const callbackError = searchParams.get("error");
-    if (reason === "auth-not-configured") {
-      setError("Sign-in is not configured on this deployment yet. Add the Supabase URL and publishable key to the hosting environment.");
-    } else if (callbackError) {
-      setError("We couldn't complete sign-in. Please try again.");
-    }
-  }, [searchParams]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

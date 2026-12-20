@@ -21,16 +21,36 @@ export default function CreateTheme() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { data: { user }, error: authError } = await getSupabaseBrowserClient().auth.getUser();
+      const occasionId = new URLSearchParams(window.location.search).get("occasionId");
+      if (!occasionId) throw new Error("Your occasion is missing. Please start again.");
+
+      const supabase = getSupabaseBrowserClient();
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!user) throw new Error("Please sign in before creating an invitation.");
 
-      const { error: insertError } = await getSupabaseBrowserClient()
+      const { data: occasion, error: occasionError } = await supabase
+        .from("occasions")
+        .select("id, owner_id, title")
+        .eq("id", occasionId)
+        .eq("owner_id", user.id)
+        .single();
+      if (occasionError) throw occasionError;
+
+      const { data: invitation, error: insertError } = await supabase
         .from("invitations")
-        .insert({ owner_id: user.id, theme, title: "Untitled invitation", status: "draft" });
+        .insert({
+          owner_id: user.id,
+          occasion_id: occasion.id,
+          theme,
+          title: occasion.title,
+          status: "draft",
+        })
+        .select("id")
+        .single();
 
       if (insertError) throw insertError;
-      window.location.href = "/create/editor";
+      window.location.href = `/create/editor?invitationId=${invitation.id}`;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to save the selected theme.");
     } finally {
