@@ -58,6 +58,7 @@ export function InvitationExperience(props: Props) {
   const [pull, setPull] = useState(0);
   const [seconds, setSeconds] = useState<number | null>(null);
   const drag = useRef<{ y: number; value: number } | null>(null);
+  const experienceRef = useRef<HTMLDivElement>(null);
   const first = events[0];
   const people = partnerName?.trim() || title || "Your names";
   const dateText = first ? fmt(first.starts_at, first.iana_timezone) : "";
@@ -75,6 +76,29 @@ export function InvitationExperience(props: Props) {
     update(); const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
   }, [first?.starts_at]);
+  useEffect(() => {
+    if (!opened) return;
+    const host = experienceRef.current;
+    if (!host) return;
+    const nodes = Array.from(host.querySelectorAll<HTMLElement>(".sx-hero, .sx-section, .sx-music, .sx-footer"));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !("IntersectionObserver" in window)) {
+      nodes.forEach((node) => node.classList.add("sx-reveal-in"));
+      return;
+    }
+    nodes.forEach((node) => node.classList.add("sx-reveal-ready"));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("sx-reveal-in");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { root: mode === "preview" ? host : null, threshold: 0.12 });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [opened, mode, events.length, media.length]);
+
   const countdown = useMemo(() => {
     if (seconds === null || seconds <= 0) return null;
     return [[Math.floor(seconds / 86400), "DAYS"], [Math.floor((seconds % 86400) / 3600), "HRS"], [Math.floor((seconds % 3600) / 60), "MIN"], [seconds % 60, "SEC"]] as const;
@@ -102,7 +126,7 @@ export function InvitationExperience(props: Props) {
   } as CSSProperties;
 
   return (
-    <div className={"sznly-experience " + (mode === "preview" ? "is-preview" : "is-published")} data-occasion={occasion} data-theme={themeId} style={style}>
+    <div ref={experienceRef} className={"sznly-experience " + (mode === "preview" ? "is-preview" : "is-published")} data-occasion={occasion} data-theme={themeId} style={style}>
       <div className="sx-ambient" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
       <section className={"sx-opening " + (opened ? "is-open" : "")} aria-label="Invitation opening">
         <div className={"sx-object sx-object-" + occasion}>
@@ -123,7 +147,7 @@ export function InvitationExperience(props: Props) {
         <header className="sx-hero">
           <p className="sx-eyebrow">{occasionTitle || copy.title}</p>
           <div className="sx-monogram">{people.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join(" · ") || "S"}</div>
-          <p className="sx-kicker">{copy.title}</p><h1>{people}</h1>
+          <p className="sx-kicker">{copy.title}</p><h1 aria-label={people}>{Array.from(people).map((character, index) => <span key={index} style={{ transitionDelay: (index * 34) + "ms" }}>{character === " " ? "\u00a0" : character}</span>)}</h1>
           <p className="sx-welcome">{welcomeMessage || copy.note}</p><span className="sx-flourish">✦　❧　✦</span>
         </header>
 
