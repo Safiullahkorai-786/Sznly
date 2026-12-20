@@ -101,7 +101,10 @@ export function WeddingBookExperience({
       </div>
 
       {!isOpen && (
-        <p className="sznly-wedding-opening-hint">An invitation, wrapped in a little anticipation</p>
+        <div className="sznly-wedding-intro-actions">
+          <p className="sznly-wedding-opening-hint">An invitation, wrapped in a little anticipation</p>
+          <button type="button" className="sznly-wedding-skip" onClick={openBook}>Skip the opening</button>
+        </div>
       )}
 
       <div
@@ -109,6 +112,7 @@ export function WeddingBookExperience({
         className={`sznly-wedding-name-reveal ${isOpen ? "is-visible" : ""}`}
         tabIndex={-1}
         aria-hidden={!isOpen}
+        inert={!isOpen}
         aria-live="polite"
       >
         <p className="sznly-wedding-eyebrow">Together with their families</p>
