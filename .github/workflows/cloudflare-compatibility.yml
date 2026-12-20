@@ -4,7 +4,7 @@ on:
   push:
     branches: [feat/phase-5-cloudflare-workers]
   pull_request:
-    branches: [feat/phase-5-safepay-subscriptions]
+    branches: [feat/phase-5-safepay-subscriptions, feat/phase-5-cloudflare-workers]
 
 permissions:
   contents: write
